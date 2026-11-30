@@ -124,12 +124,14 @@
     pre {
       background: var(--code-bg);
       color: var(--code-text);
-      padding: 1rem 1.2rem;
+      padding: 0.9rem 1.1rem;
       border-radius: 8px;
-      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      overflow-x: visible;
       margin: 0.9rem 0 1.2rem;
-      line-height: 1.5;
-      font-size: 0.88rem;
+      line-height: 1.48;
+      font-size: 0.84rem;
     }
 
     pre code {
@@ -137,6 +139,7 @@
       color: inherit;
       padding: 0;
       font-size: inherit;
+      white-space: inherit;
     }
 
     table {
@@ -292,12 +295,29 @@
       .diagram-grid { grid-template-columns: 1fr; }
     }
 
+    @page {
+      size: letter;
+      margin: 0.55in;
+    }
+
     @media print {
-      body { background: #ffffff; font-size: 11pt; }
+      body { background: #ffffff; font-size: 10.5pt; }
       .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
       .print-bar { display: none; }
-      pre { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; page-break-inside: avoid; }
-      .callout, .diagram-box, table { page-break-inside: avoid; }
+      pre {
+        background: #f8fafc;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+        font-size: 8.6pt;
+        padding: 0.65rem 0.85rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        overflow-x: visible;
+        page-break-inside: avoid;
+      }
+      table { font-size: 9pt; page-break-inside: avoid; }
+      td code { overflow-wrap: anywhere; }
+      .callout, .diagram-box { page-break-inside: avoid; overflow: visible; }
       h2, .part-header { page-break-after: avoid; }
     }
   </style>
@@ -510,10 +530,17 @@ sudo nmcli con up "Wired connection 1"</code></pre>
       Old tools like <strong>FTP</strong> and <strong>Telnet</strong> sent usernames, passwords, and files in <strong>plain text</strong>—like mailing a postcard anyone on the same Wi-Fi could read.
       <strong>SSH (Secure Shell)</strong> replaced them by wrapping everything in strong end-to-end encryption.
     </p>
-    <pre><code>ssh alex@192.168.1.50                                    # Encrypted remote terminal
-scp report.pdf alex@192.168.1.50:/home/alex/             # Securely copy a file (-r for folders)
-sftp alex@192.168.1.50                                   # Interactive encrypted file transfer
-rsync -avz ./project/ alex@192.168.1.50:/home/alex/proj/ # Fast, resumable folder sync over SSH</code></pre>
+    <pre><code># Encrypted remote terminal
+ssh alex@192.168.1.50
+
+# Securely copy a file (-r for folders)
+scp report.pdf alex@192.168.1.50:/home/alex/
+
+# Interactive encrypted file transfer
+sftp alex@192.168.1.50
+
+# Fast, resumable folder sync over SSH
+rsync -avz ./project/ alex@192.168.1.50:/home/alex/proj/</code></pre>
 
     <div class="part-header">Part 2: Two Big Concepts Before Anything Else</div>
 
@@ -687,10 +714,12 @@ tldr tar      # Example-only cheat sheet (install separately)</code></pre>
     <p>
       <strong>Ollama</strong> lets you download and run open-weight LLMs (Llama, Qwen, Mistral, DeepSeek, Gemma) directly on your own Linux machine—one command, zero API bills, and complete privacy.
     </p>
-    <pre><code>curl -fsSL https://ollama.com/install.sh | sh   # Install Ollama on Linux
-ollama run qwen2.5-coder:7b                     # Download and chat with a model
-ollama list                                     # See downloaded models
-ollama ps                                       # Check RAM/VRAM usage &amp; GPU/CPU split</code></pre>
+    <pre><code># Install Ollama on Linux
+curl -fsSL https://ollama.com/install.sh | sh
+
+ollama run qwen2.5-coder:7b   # Download and chat with a model
+ollama list                   # See downloaded models
+ollama ps                     # Check RAM/VRAM &amp; GPU/CPU split</code></pre>
 
     <h3>How to Scope Out the Best Models for Your Machine's Resources</h3>
     <p>Before pulling a model, spend 30 seconds checking your hardware:</p>
@@ -721,8 +750,12 @@ df -h ~          # Free disk space (models take 2 GB to 40+ GB each)</code></pre
       Its CLI cousin <strong><code>tcpdump</code></strong> captures traffic on headless remote servers into a <code>.pcap</code> file you can copy home via <code>scp</code>.
     </p>
     <pre><code>sudo apt install wireshark tcpdump
-sudo usermod -aG wireshark $USER                      # Avoid running GUI as root (re-login after)
-sudo tcpdump -i any port 443 -c 100 -w capture.pcap   # Capture 100 packets on port 443</code></pre>
+
+# Add your user to the wireshark group (re-login after)
+sudo usermod -aG wireshark $USER
+
+# Capture 100 packets on port 443 to a .pcap file
+sudo tcpdump -i any port 443 -c 100 -w capture.pcap</code></pre>
 
     <h2>30. More Must-Have Add-Ins That Don't Usually Ship Built-In</h2>
     <table>
@@ -758,7 +791,8 @@ awk '$3 &gt; 500 {print $1, $3 "ms"}' latency.log  # Filter rows where col 3 &gt
 awk '{sum += $2} END {print "Total:", sum}' sales.txt
 
 # Chain them together: top 10 URLs returning HTTP 500
-grep " 500 " /var/log/nginx/access.log | awk '{print $7}' | sort | uniq -c | sort -nr | head -10</code></pre>
+grep " 500 " /var/log/nginx/access.log | awk '{print $7}' \
+  | sort | uniq -c | sort -nr | head -10</code></pre>
 
     <div class="callout note">
       <strong class="label">Try It Yourself (2 mins)</strong>

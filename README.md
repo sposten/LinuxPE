@@ -17,3 +17,4 @@ A friendly, practical, zero-gatekeeping introduction to Linux built for students
 5. **Part 5: Real-World Survival** — App formats (`Flatpak`, `AppImage`, `.deb`, `.rpm`, `Snap`), commercial software & gaming (Steam/Proton, Wine/Bottles & community debate), NVIDIA/dual-booting, `Timeshift` snapshots, a First-10-Minutes dev checklist, and a 5-step troubleshooting playbook.
 6. **Appendix A:** Printable 1-Page CLI Cheat Sheet.
 7. **Appendix B:** Generous A–Z Glossary of Technical Terms.
+8. **Appendix C:** Where to Learn More (O'Reilly & No Starch books, Hacker News, Techmeme, top Linux/engineering YouTubers, and interactive labs).

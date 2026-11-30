@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The "Pro Enough" New User's Guide to Linux</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --tip-bg: #f0fdf4;
+      --tip-border: #16a34a;
+      --warn-bg: #fef2f2;
+      --warn-border: #dc2626;
+      --note-bg: #eff6ff;
+      --note-border: #2563eb;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --inline-code-bg: #f1f5f9;
+      --inline-code-text: #be123c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: #f1f5f9;
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: var(--bg);
+      padding: 3rem 3.5rem;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .hero {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: 2.35rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin: 0;
+    }
+
+    .part-header {
+      margin-top: 3rem;
+      padding: 0.65rem 1rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    h2 {
+      margin-top: 2.2rem;
+      margin-bottom: 0.75rem;
+      font-size: 1.4rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+
+    h3 {
+      margin-top: 1.4rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.08rem;
+      color: #1e293b;
+    }
+
+    p { margin: 0.7rem 0; }
+
+    ul, ol {
+      margin: 0.6rem 0 1rem;
+      padding-left: 1.45rem;
+    }
+
+    li { margin: 0.35rem 0; }
+
+    code {
+      font-family: "Cascadia Code", "Fira Code", Consolas, Monaco, monospace;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 0.9rem 0 1.2rem;
+      line-height: 1.5;
+      font-size: 0.88rem;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.4rem;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface);
+      font-weight: 700;
+    }
+
+    .callout {
+      padding: 0.95rem 1.15rem;
+      border-radius: 8px;
+      border-left: 4px solid;
+      margin: 1.1rem 0 1.3rem;
+      font-size: 0.95rem;
+    }
+
+    .callout strong.label {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .callout.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+    .callout.tip strong.label { color: var(--tip-border); }
+
+    .callout.note { background: var(--note-bg); border-color: var(--note-border); }
+    .callout.note strong.label { color: var(--note-border); }
+
+    .callout.caution { background: var(--warn-bg); border-color: var(--warn-border); }
+    .callout.caution strong.label { color: var(--warn-border); }
+
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      margin: 1.2rem 0;
+      overflow-x: auto;
+    }
+
+    .diagram-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+
+    .stack-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      text-align: center;
+    }
+
+    .stack-card h4 {
+      margin: 0 0 0.6rem;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .layer {
+      padding: 0.45rem 0.5rem;
+      border-radius: 6px;
+      margin-top: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .l-app { background: #dbeafe; color: #1e3a8a; }
+    .l-os { background: #fef3c7; color: #92400e; }
+    .l-eng { background: #dcfce7; color: #166534; }
+    .l-host { background: #e2e8f0; color: #334155; }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+
+    .print-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    .print-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .print-btn:hover { background: #1d4ed8; }
+
+    .cheat-sheet, .glossary {
+      page-break-before: always;
+    }
+
+    .glossary-letter {
+      margin: 1.5rem 0 0.5rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent-soft);
+      padding-bottom: 0.2rem;
+    }
+
+    .glossary dl {
+      margin: 0.4rem 0 0.8rem;
+    }
+
+    .glossary dt {
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 0.55rem;
+    }
+
+    .glossary dd {
+      margin: 0.15rem 0 0.45rem 1.1rem;
+      color: #334155;
+      font-size: 0.94rem;
+    }
+
+    .footer-box {
+      margin-top: 2rem;
+      padding: 1.1rem 1.3rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .page { padding: 1.5rem; margin: 0; border-radius: 0; }
+      .diagram-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #ffffff; font-size: 11pt; }
+      .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+      .print-bar { display: none; }
+      pre { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; page-break-inside: avoid; }
+      .callout, .diagram-box, table { page-break-inside: avoid; }
+      h2, .part-header { page-break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="print-bar">
+      <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+
+    <header class="hero">
+      <span class="badge">Student &amp; New Engineer Handout</span>
+      <h1>The "Pro Enough" New User's Guide to Linux</h1>
+      <p class="subtitle">
+        You don't need to compile your own kernel or memorize 400 manual pages. You just need to be
+        <strong>Pro Enough</strong>—comfortable enough to navigate, build, troubleshoot, and deploy
+        without panicking when the GUI disappears.
+      </p>
+    </header>
+
+    <div class="part-header">Part 1: The Foundations</div>
+
+    <h2>1. Why Linux? (And the 90-Second History Lesson)</h2>
+    <h3>Why You'll Actually Want to Use It</h3>
+    <p>
+      Even if you write code on a Mac or Windows laptop today, <strong>your code will almost certainly live on Linux tomorrow.</strong>
+      Linux powers the overwhelming majority of cloud servers, containers (Docker/Kubernetes), CI/CD pipelines,
+      supercomputers, Android phones, and embedded devices like the Raspberry Pi.
+    </p>
+    <ul>
+      <li><strong>Total control:</strong> No forced restarts mid-compile, no mystery background telemetry, and every setting is a readable file you can inspect or automate.</li>
+      <li><strong>Developer-first tooling:</strong> Compilers, package managers, Git, SSH, and containers are first-class citizens—not bolted-on afterthoughts.</li>
+      <li><strong>Free and open:</strong> Zero licensing fees, and you can peek under the hood of almost anything.</li>
+    </ul>
+
+    <h3>Why It Exists Instead of Windows and macOS</h3>
+    <p>
+      Windows and macOS are commercial, closed-source operating systems built around consumer polish and their own ecosystems.
+      Linux exists because engineers wanted an OS nobody owned—one that runs on anything from a $15 board to a 10,000-server data center,
+      and that anyone can inspect, fix, and automate.
+    </p>
+
+    <h3>The 90-Second Origin Story</h3>
+    <ol>
+      <li><strong>The 1970s — Unix:</strong> AT&amp;T Bell Labs built Unix with a clean modular philosophy (<em>"do one thing and do it well"</em>), then locked it behind expensive closed-source licenses.</li>
+      <li><strong>The 1980s — GNU:</strong> Richard Stallman started the GNU project to build a free Unix-compatible OS. They built the shell, compiler (<code>gcc</code>), and core tools, but still needed a kernel.</li>
+      <li><strong>1991 — Linus Torvalds:</strong> A Finnish college student wrote a hobby kernel for his PC and posted it online.</li>
+      <li><strong>The Mashup:</strong> Combining Linus's kernel with GNU tools created <strong>Linux</strong>—the "hobby" that ended up running the modern internet.</li>
+    </ol>
+
+    <h2>2. Why Are There So Many Flavors of Linux?</h2>
+    <p>
+      Because Linux is open-source, anyone can pair the <strong>Linux kernel</strong> with their favorite desktop interface, package manager,
+      and defaults to create a <strong>distribution (distro)</strong>. Same engine—different car bodies and trim packages.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Distro</th>
+          <th>Family</th>
+          <th>Best For</th>
+          <th>Why People Choose It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Ubuntu</strong></td><td>Debian</td><td>Beginners, devs, cloud</td><td>Huge community, tons of tutorials, "just works" out of the box.</td></tr>
+        <tr><td><strong>Linux Mint</strong></td><td>Ubuntu/Debian</td><td>Windows switchers</td><td>Familiar desktop layout, super polished, zero drama.</td></tr>
+        <tr><td><strong>Debian</strong></td><td>Debian</td><td>Servers &amp; purists</td><td>Rock-solid stability; conservative updates mean things rarely break.</td></tr>
+        <tr><td><strong>Fedora</strong></td><td>Red Hat</td><td>Software engineers</td><td>Modern, up-to-date packages with strong stability; close cousin to RHEL.</td></tr>
+        <tr><td><strong>Arch Linux</strong></td><td>Independent</td><td>Tinkerers &amp; learners</td><td>Rolling release + legendary Arch Wiki. DIY setup.</td></tr>
+        <tr><td><strong>Rocky / AlmaLinux</strong></td><td>Red Hat</td><td>Enterprise servers</td><td>Free, binary-compatible clones of Red Hat Enterprise Linux (RHEL).</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout tip">
+      <strong class="label">Tip: Can't Decide?</strong>
+      Start with <strong>Ubuntu</strong> or <strong>Fedora</strong> (or <strong>Linux Mint</strong> for a Windows-like feel). Core terminal skills transfer 95% identically across every distro.
+    </div>
+
+    <h3>Try Before You Commit: Live OS Thumb Drives</h3>
+    <p>
+      Flash a Linux <code>.iso</code> onto a USB stick, reboot, and run a full working Linux desktop <strong>without touching Windows or macOS on your hard drive</strong>.
+      It's a zero-risk test drive—and a lifesaver for rescuing files off a machine whose main OS won't boot.
+      (You can also run Linux in a Virtual Machine or via <strong>WSL2</strong> on Windows.)
+    </p>
+
+    <h3>The "Chef's Tasting Menu": What Omarchy Brings to the Table</h3>
+    <p>
+      Historically, beginner distros felt basic while hardcore Arch + tiling window manager setups (like Hyprland) took weekends of config files.
+      <strong>Omarchy</strong> (created by DHH) takes an <em>"omakase"</em> ("leave it to the chef") approach: it packages Arch Linux and Hyprland into a
+      complete, heavily pre-configured, opinionated developer workstation out of the box—smooth window tiling, cohesive themes,
+      a terminal-and-Neovim-first workflow, and pre-wired launchers for modern AI coding agents with zero config rabbit hole.
+    </p>
+
+    <div class="callout note">
+      <strong class="label">Try It Yourself (2 mins)</strong>
+      Check which Linux distro and kernel version you're running:
+      <pre><code>cat /etc/os-release
+uname -r</code></pre>
+    </div>
+
+    <h2>3. Command Line vs. GUI: Why Engineers Live in the Terminal</h2>
+    <p>
+      Desktop Linux has a full GUI—use it for browsers and docs! But as an engineer, you will do most of your real work in the <strong>CLI (terminal)</strong>:
+    </p>
+    <ul>
+      <li><strong>Speed &amp; Precision:</strong> Rename 200 files or search 10,000 lines of code in seconds.</li>
+      <li><strong>Repeatability:</strong> Turn any command into a reusable script or README step.</li>
+      <li><strong>Servers Don't Have Screens:</strong> Cloud servers and Raspberry Pis have no GUI—the terminal is the only door in.</li>
+      <li><strong>Composability:</strong> Snap small tools together like LEGO bricks with pipes (<code>|</code>).</li>
+    </ul>
+
+    <h2>4. <code>sudo</code>, <code>root</code>, and Why Your Password Matters</h2>
+    <ul>
+      <li><strong>Regular user accounts</strong> (e.g., <code>alex</code>) can only break their own files—not the OS.</li>
+      <li><strong><code>root</code> (the superuser, UID 0)</strong> has god-mode and zero guardrails.</li>
+      <li><strong><code>sudo</code> ("Superuser Do")</strong> lets your regular account borrow <code>root</code> powers for <em>one command at a time</em>.</li>
+    </ul>
+    <pre><code># Fails as a regular user
+apt install git
+
+# Works: borrows admin privileges for just this command
+sudo apt install git</code></pre>
+    <p>
+      <strong>Passwords matter:</strong> Your password guards <code>sudo</code> and any remote login. Use a long 4-word passphrase
+      (like <code>purple-cactus-compiler-94</code>), never reuse passwords across machines, and use SSH keys once you connect remotely.
+    </p>
+
+    <div class="callout note">
+      <strong class="label">Try It Yourself (1 min)</strong>
+      <pre><code>whoami
+groups
+sudo whoami</code></pre>
+    </div>
+
+    <h2>5. The Linux File System: From <code>/</code> Out</h2>
+    <p>
+      No <code>C:\</code> or <code>D:\</code> drive letters! Everything lives in one upside-down tree starting at <code>/</code> (the <strong>root directory</strong>).
+      <em>Watch out:</em> <code>/</code> is the root directory, <code>root</code> is the superuser, and <code>/root</code> is the superuser's private home folder.
+    </p>
+    <div class="diagram-box">
+      <pre style="margin:0;"><code>/                        &lt;-- Root of the entire filesystem
+├── home/
+│   └── alex/   (~)      &lt;-- Your personal home folder (90% of your life!)
+├── root/                &lt;-- The root superuser's private home
+├── etc/                 &lt;-- System config files ("Editable Text Configs")
+├── usr/bin/             &lt;-- Everyday commands (ls, git, python3)
+├── var/
+│   └── log/             &lt;-- System &amp; app logs (check here when stuff breaks)
+├── tmp/                 &lt;-- Temporary scratch space (wiped on reboot)
+├── dev/                 &lt;-- Hardware devices as files (disks, /dev/null)
+├── opt/                 &lt;-- Optional third-party apps
+└── media/ &amp; mnt/        &lt;-- Plugged-in USB drives &amp; mounted shares</code></pre>
+    </div>
+
+    <h2>6. Navigating, Moving, Searching &amp; Deleting Files</h2>
+    <p>
+      Use the <strong>GUI</strong> for browsing photos or dragging a couple of files; use the <strong>CLI</strong> for bulk moves, wildcards (<code>*.csv</code>), scripts, and remote servers.
+    </p>
+    <pre><code>pwd                       # Where am I right now?
+ls -la                    # List ALL files (including hidden .dotfiles) with details
+cd /var/log               # Change directory (cd ~ = home, cd .. = up one level)
+mkdir -p a/b/c            # Create nested folders all at once
+
+cp file.txt copy.txt      # Copy a file (cp -r for folders)
+mv old.txt new.txt        # Rename or move a file/folder
+
+find . -name "*.py"       # Find files by name recursively
+grep -rn "TODO" .         # Search INSIDE files for text with line numbers
+
+rm notes.txt              # Delete a file
+rmdir empty_dir/          # Delete an EMPTY directory
+rm -rf build/             # Force-delete directory &amp; everything inside</code></pre>
+
+    <div class="callout caution">
+      <strong class="label">Caution: There Is No Trash Can in the CLI</strong>
+      When you <code>rm</code> something, it is gone. Always double-check your path before running <code>rm -rf</code> (run <code>ls</code> on the target first if unsure).
+    </div>
+
+    <div class="callout note">
+      <strong class="label">Try It Yourself (3 mins)</strong>
+      <pre><code>mkdir -p /tmp/linux-play/src
+echo "TODO: ship feature" &gt; /tmp/linux-play/src/app.txt
+find /tmp/linux-play -name "*.txt"
+grep -rn "TODO" /tmp/linux-play
+rm -rf /tmp/linux-play</code></pre>
+    </div>
+
+    <h2>7. Networking 101: Talking From One Machine to Another</h2>
+    <ul>
+      <li><strong>IP Addresses:</strong> Your machine's street address on a network (e.g., <code>192.168.1.42</code>). <code>127.0.0.1</code> (<code>localhost</code>) always means <em>this exact computer</em>.</li>
+      <li><strong>Private vs. Public IPs &amp; NAT:</strong> Your router gets <em>one</em> public IP from your ISP and hands out private IPs (<code>192.168.x.x</code>, <code>10.x.x.x</code>) to devices on your Wi-Fi. <strong>NAT</strong> acts like an apartment building's front desk, translating traffic between the shared public IP and each device's private IP.</li>
+      <li><strong>DHCP vs. Static IP:</strong> By default, routers lease IPs automatically via <strong>DHCP</strong>. For servers or a Raspberry Pi, assign a <strong>Static IP</strong> so its address never changes.</li>
+    </ul>
+    <pre><code>ip a                                    # Show network interfaces &amp; IP addresses
+ip route                                # Show your router (default gateway)
+ping -c 4 192.168.1.50                  # Test connectivity to another machine
+
+hostname                                # Show this machine's name
+sudo hostnamectl set-hostname dev-box   # Permanently rename this machine</code></pre>
+    <p>Assigning a static IP with NetworkManager (<code>nmcli</code>):</p>
+    <pre><code>nmcli connection show
+sudo nmcli con mod "Wired connection 1" \
+  ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 \
+  ipv4.dns "1.1.1.1 8.8.8.8" ipv4.method manual
+sudo nmcli con up "Wired connection 1"</code></pre>
+
+    <h2>8. Moving Files Across Machines: From FTP to SSH</h2>
+    <p>
+      Old tools like <strong>FTP</strong> and <strong>Telnet</strong> sent usernames, passwords, and files in <strong>plain text</strong>—like mailing a postcard anyone on the same Wi-Fi could read.
+      <strong>SSH (Secure Shell)</strong> replaced them by wrapping everything in strong end-to-end encryption.
+    </p>
+    <pre><code>ssh alex@192.168.1.50                                    # Encrypted remote terminal
+scp report.pdf alex@192.168.1.50:/home/alex/             # Securely copy a file (-r for folders)
+sftp alex@192.168.1.50                                   # Interactive encrypted file transfer
+rsync -avz ./project/ alex@192.168.1.50:/home/alex/proj/ # Fast, resumable folder sync over SSH</code></pre>
+
+    <div class="part-header">Part 2: Two Big Concepts Before Anything Else</div>
+
+    <h2>9. Shells Explained (and Why Almost Everyone Uses Bash)</h2>
+    <p>
+      The <strong>terminal</strong> is just the window on your screen. The <strong>shell</strong> is the program running inside it that reads your commands,
+      asks the Linux kernel to run them, and prints the output.
+    </p>
+    <p><strong>Why Bash (Bourne-Again SHell) is the universal default:</strong></p>
+    <ul>
+      <li><strong>It's everywhere:</strong> Linux servers, Raspberry Pis, cloud VMs, and CI/CD runners ship with Bash out of the box.</li>
+      <li><strong>Tutorials &amp; scripts assume it:</strong> Almost every setup snippet and deployment script is written for Bash.</li>
+      <li><strong>Interactive + scripting in one:</strong> Commands you type live can be saved straight into a <code>.sh</code> script.</li>
+    </ul>
+    <p>
+      <em>What about Zsh and Fish?</em> Zsh (default on macOS) and Fish offer awesome interactive polish—feel free to use them on your laptop,
+      just know Bash well enough to read and write scripts for servers.
+    </p>
+    <div class="callout note">
+      <strong class="label">Try It Yourself (1 min)</strong>
+      <pre><code>echo $SHELL
+cat /etc/shells</code></pre>
+    </div>
+
+    <h2>10. VMs vs. Containers vs. Kubernetes</h2>
+    <div class="diagram-box">
+      <div class="diagram-grid">
+        <div class="stack-card">
+          <h4>Virtual Machine (VM)</h4>
+          <div class="layer l-app">App + Libraries</div>
+          <div class="layer l-os">Full Guest OS + Kernel</div>
+          <div class="layer l-eng">Hypervisor (VirtualBox / KVM)</div>
+          <div class="layer l-host">Host OS + Hardware</div>
+        </div>
+        <div class="stack-card">
+          <h4>Container (Docker / Podman)</h4>
+          <div class="layer l-app">App + Libraries (Isolated)</div>
+          <div class="layer l-eng">Container Runtime</div>
+          <div class="layer l-host">Shared Host Linux Kernel + Hardware</div>
+        </div>
+        <div class="stack-card">
+          <h4>Kubernetes (K8s)</h4>
+          <div class="layer l-eng">Control Plane (Scheduler &amp; Auto-Healer)</div>
+          <div class="layer l-app">Server 1 · Containers</div>
+          <div class="layer l-app">Server 2 · Containers</div>
+          <div class="layer l-app">Server 3 · Containers</div>
+        </div>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Technology</th>
+          <th>Analogy</th>
+          <th>Boots In</th>
+          <th>What It's Best For</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Virtual Machine (VM)</strong></td>
+          <td>A whole separate house with its own plumbing</td>
+          <td>~30–60 sec</td>
+          <td>Running a completely different OS (e.g., Windows on Linux) or maximum isolation.</td>
+        </tr>
+        <tr>
+          <td><strong>Container</strong></td>
+          <td>Apartments sharing one building's plumbing (kernel)</td>
+          <td>&lt; 1 sec</td>
+          <td>Packaging an app + dependencies so it runs identically on your laptop and in production.</td>
+        </tr>
+        <tr>
+          <td><strong>Kubernetes (K8s)</strong></td>
+          <td>Automated port traffic controller</td>
+          <td>Manages fleets</td>
+          <td>Scheduling, scaling, auto-restarting, and updating hundreds of containers across servers.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="part-header">Part 3: Leveling Up — 17 More Essentials</div>
+
+    <h2>11. File Permissions &amp; Ownership (<code>chmod</code>, <code>chown</code>)</h2>
+    <p><code>ls -l</code> shows permissions like <code>-rwxr-xr-x</code>: <strong>Owner</strong>, <strong>Group</strong>, <strong>Everyone Else</strong> (<code>r</code>=read, <code>w</code>=write, <code>x</code>=execute).</p>
+    <pre><code>chmod +x deploy.sh          # Make a script executable (fixes "Permission denied")
+chmod 600 ~/.ssh/id_ed25519 # Private: owner read/write only
+sudo chown alex:alex app/   # Change file/folder owner and group</code></pre>
+
+    <h2>12. Package Managers (<code>apt</code>, <code>dnf</code>, <code>pacman</code>, Flatpak)</h2>
+    <pre><code>sudo apt update &amp;&amp; sudo apt install git curl ripgrep   # Ubuntu / Debian
+sudo dnf install git curl ripgrep                      # Fedora
+sudo pacman -S git curl ripgrep                        # Arch / Omarchy</code></pre>
+
+    <h2>13. Pipes &amp; Redirection (<code>|</code>, <code>&gt;</code>, <code>&gt;&gt;</code>)</h2>
+    <pre><code>ls -la &gt; files.txt                   # Write output to file (overwrites)
+echo "new line" &gt;&gt; notes.txt         # Append output to end of file
+cat server.log | grep ERROR | wc -l  # Chain commands: count lines with ERROR</code></pre>
+
+    <h2>14. Process Management (<code>ps</code>, <code>htop</code>, <code>kill</code>)</h2>
+    <pre><code>ps aux | grep python     # Find running Python processes and their PIDs
+htop                     # Live interactive CPU/RAM/process dashboard
+kill 12345               # Ask PID 12345 to stop (kill -9 to force-kill)</code></pre>
+
+    <h2>15. Environment Variables &amp; Your <code>PATH</code></h2>
+    <p><code>$PATH</code> tells Linux where to look for commands. Save permanent variables and shortcuts (<code>alias gs="git status"</code>) in <code>~/.bashrc</code>.</p>
+    <pre><code>echo $PATH
+export PATH="$HOME/.local/bin:$PATH"
+source ~/.bashrc</code></pre>
+
+    <h2>16. Terminal Text Editors (<code>nano</code> &amp; <code>vim</code>/<code>neovim</code>)</h2>
+    <p>
+      Start with <strong><code>nano</code></strong> (shortcuts shown at bottom: <code>Ctrl+O</code> save, <code>Ctrl+X</code> exit).
+      Learn 4 survival moves in <strong><code>vim</code></strong> (it's on every server): <code>i</code> to type, <code>Esc</code> to exit insert mode,
+      <code>:wq</code> to save &amp; quit, and <code>:q!</code> to quit without saving.
+    </p>
+
+    <h2>17. SSH Keys &amp; <code>~/.ssh/config</code></h2>
+    <pre><code>ssh-keygen -t ed25519 -C "alex@example.com"   # Generate a keypair
+ssh-copy-id alex@192.168.1.50                 # Install public key on server</code></pre>
+
+    <h2>18. Services &amp; <code>systemd</code> (<code>systemctl</code>, <code>journalctl</code>)</h2>
+    <pre><code>sudo systemctl status nginx        # Check service status (start / stop / restart)
+sudo systemctl enable --now nginx  # Start now &amp; auto-start on boot
+journalctl -u nginx -n 50          # View last 50 log lines for nginx</code></pre>
+
+    <h2>19. Basic Bash Scripting</h2>
+    <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+echo "Backing up project..."
+cp -r ~/project /tmp/project-backup-$(date +%F)</code></pre>
+
+    <h2>20. Compression &amp; Archives (<code>tar</code>, <code>zip</code>)</h2>
+    <pre><code>tar -czvf archive.tar.gz my_folder/   # Create .tar.gz archive
+tar -xzvf archive.tar.gz              # Extract .tar.gz archive
+unzip bundle.zip                      # Extract .zip file</code></pre>
+
+    <h2>21. Checking Disk Space &amp; Memory (<code>df</code>, <code>du</code>, <code>free</code>)</h2>
+    <pre><code>df -h        # Free disk space per drive
+du -sh *     # Size of each item in current folder
+free -h      # Available RAM &amp; swap</code></pre>
+
+    <h2>22. Talking to APIs from the Terminal (<code>curl</code> &amp; <code>jq</code>)</h2>
+    <pre><code>curl -s https://api.github.com/users/torvalds | jq '{name, public_repos}'
+curl -I https://example.com           # Fetch HTTP headers only</code></pre>
+
+    <h2>23. Terminal Multiplexers (<code>tmux</code>)</h2>
+    <p>Keeps remote terminal sessions alive even if your Wi-Fi drops, and splits one window into panes:</p>
+    <pre><code>tmux new -s work     # Start named session (Ctrl+B then d to detach)
+tmux attach -t work  # Reconnect right where you left off</code></pre>
+
+    <h2>24. Ports &amp; Basic Firewalls (<code>ss</code>, <code>ufw</code>)</h2>
+    <pre><code>sudo ss -tulpn              # See which process is listening on which port
+sudo ufw allow OpenSSH      # Allow SSH BEFORE enabling firewall!
+sudo ufw enable             # Turn on firewall (Ubuntu/Debian)</code></pre>
+
+    <h2>25. Scheduled Tasks (<code>cron</code>)</h2>
+    <p>Run <code>crontab -e</code> to schedule recurring jobs (<code>min hour day month weekday</code>):</p>
+    <pre><code>0 2 * * * /home/alex/scripts/backup.sh &gt;&gt; /home/alex/backup.log 2&gt;&amp;1</code></pre>
+
+    <h2>26. Symbolic Links (<code>ln -s</code>)</h2>
+    <pre><code>ln -s /path/to/real/file shortcut_name   # Create a lightweight pointer/shortcut</code></pre>
+
+    <h2>27. Reading Built-in Docs (<code>--help</code>, <code>man</code>, <code>tldr</code>)</h2>
+    <pre><code>grep --help   # Quick flag summary
+man rsync     # Full manual page (/ to search, q to quit)
+tldr tar      # Example-only cheat sheet (install separately)</code></pre>
+
+    <div class="part-header">Part 4: The Engineer's Toolkit — Best Add-Ins &amp; Text Superpowers</div>
+
+    <h2>28. Ollama: Running Local AI Models (and Scoping What Fits Your Hardware)</h2>
+    <p>
+      <strong>Ollama</strong> lets you download and run open-weight LLMs (Llama, Qwen, Mistral, DeepSeek, Gemma) directly on your own Linux machine—one command, zero API bills, and complete privacy.
+    </p>
+    <pre><code>curl -fsSL https://ollama.com/install.sh | sh   # Install Ollama on Linux
+ollama run qwen2.5-coder:7b                     # Download and chat with a model
+ollama list                                     # See downloaded models
+ollama ps                                       # Check RAM/VRAM usage &amp; GPU/CPU split</code></pre>
+
+    <h3>How to Scope Out the Best Models for Your Machine's Resources</h3>
+    <p>Before pulling a model, spend 30 seconds checking your hardware:</p>
+    <pre><code>free -h          # System RAM
+nvidia-smi       # NVIDIA GPU model &amp; VRAM
+rocm-smi         # AMD GPU VRAM (if using ROCm)
+df -h ~          # Free disk space (models take 2 GB to 40+ GB each)</code></pre>
+    <ul>
+      <li><strong>VRAM is King:</strong> Fitting 100% inside GPU VRAM = blazing fast (30–100+ tokens/sec). Spilling into System RAM still works, just much slower.</li>
+      <li><strong>Quick Sizing Rule (<code>Q4_K_M</code> default):</strong> <code>Memory (GB) ≈ Parameters (B) × 0.7 + 2 GB</code> (so a 7B model needs ~7 GB).</li>
+      <li><strong>Verify with <code>ollama ps</code>:</strong> Look for <code>100% GPU</code> in the <code>PROCESSOR</code> column; if it splits across CPU/GPU and feels slow, step down one model size.</li>
+    </ul>
+    <table>
+      <thead>
+        <tr><th>Your Hardware</th><th>Sweet-Spot Model Size</th><th>What to Expect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>8–16 GB RAM (CPU-only)</strong></td><td><strong>1B – 4B</strong></td><td>Fast enough for quick coding Q&amp;A, summaries, and offline experiments.</td></tr>
+        <tr><td><strong>8 GB GPU VRAM</strong> (or 16–32 GB RAM)</td><td><strong>7B – 9B</strong></td><td>The everyday developer sweet spot—great quality and snappy on a mid-range GPU.</td></tr>
+        <tr><td><strong>16 GB GPU VRAM</strong> (or 32+ GB RAM)</td><td><strong>14B – 24B</strong></td><td>Stronger coding &amp; debugging accuracy while still fitting cleanly in VRAM.</td></tr>
+        <tr><td><strong>24+ GB GPU VRAM</strong></td><td><strong>32B+</strong></td><td>Near cloud-grade local coding and reasoning with full privacy.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>29. Wireshark (and <code>tcpdump</code>): X-Ray Vision for Your Network</h2>
+    <p>
+      <strong>Wireshark</strong> lets you capture and inspect live network packets (DNS, HTTP, TLS handshakes, TCP retransmissions) in a rich GUI.
+      Its CLI cousin <strong><code>tcpdump</code></strong> captures traffic on headless remote servers into a <code>.pcap</code> file you can copy home via <code>scp</code>.
+    </p>
+    <pre><code>sudo apt install wireshark tcpdump
+sudo usermod -aG wireshark $USER                      # Avoid running GUI as root (re-login after)
+sudo tcpdump -i any port 443 -c 100 -w capture.pcap   # Capture 100 packets on port 443</code></pre>
+
+    <h2>30. More Must-Have Add-Ins That Don't Usually Ship Built-In</h2>
+    <table>
+      <thead>
+        <tr><th>Tool</th><th>What It Is</th><th>Why Engineers Love It</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>ripgrep</code> (<code>rg</code>)</td><td>Modern <code>grep</code></td><td>10x faster, automatically skips <code>.git/</code> and <code>.gitignore</code> clutter.</td></tr>
+        <tr><td><code>fd</code></td><td>Modern <code>find</code></td><td>Clean, intuitive syntax (<code>fd "*.py"</code>) without memorizing flags.</td></tr>
+        <tr><td><code>fzf</code></td><td>Fuzzy finder</td><td>Fuzzy-search your command history (<code>Ctrl+R</code>) or project files instantly.</td></tr>
+        <tr><td><code>bat</code></td><td>Modern <code>cat</code></td><td>Syntax highlighting, line numbers, and Git diff markers.</td></tr>
+        <tr><td><code>btop</code></td><td>System monitor</td><td>Gorgeous live dashboard for CPU, RAM, disk, network, and GPU.</td></tr>
+        <tr><td><code>jq</code></td><td>JSON processor</td><td>Slice, filter, and pretty-print JSON API responses in the CLI.</td></tr>
+        <tr><td><code>gh</code> &amp; <code>lazygit</code></td><td>Git/GitHub CLI</td><td>Review PRs (<code>gh pr list</code>) or stage/commit visually inside the terminal.</td></tr>
+        <tr><td><code>Tailscale</code></td><td>Zero-config Mesh VPN</td><td>Connects your laptops, Pis, and servers over private encrypted IPs—no port forwarding!</td></tr>
+        <tr><td><code>uv</code> / <code>mise</code></td><td>Runtime managers</td><td>Fast, isolated Python/Node version management without breaking system tools.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>31. Text-Processing Superpowers: <code>grep</code>, <code>awk</code> (and <code>sed</code>)</h2>
+    <p>
+      <strong><code>grep</code></strong> filters <strong>rows</strong> by pattern; <strong><code>awk</code></strong> slices <strong>columns</strong> (<code>$1</code>, <code>$2</code>, ...) and does quick math; <strong><code>sed</code></strong> does fast find-and-replace on text streams.
+    </p>
+    <pre><code># grep: filter lines
+grep -rn "ERROR" ./logs/          # Recursive with line numbers
+grep -v "DEBUG" app.log           # Everything EXCEPT "DEBUG"
+grep -E "404|500" access.log      # Extended regex: match 404 OR 500
+
+# awk: slice columns &amp; math
+awk '{print $1, $4}' server.log                 # Print columns 1 and 4
+awk -F',' '{print $1 " -&gt; " $3}' users.csv      # Parse CSV with comma delimiter
+awk '$3 &gt; 500 {print $1, $3 "ms"}' latency.log  # Filter rows where col 3 &gt; 500
+awk '{sum += $2} END {print "Total:", sum}' sales.txt
+
+# Chain them together: top 10 URLs returning HTTP 500
+grep " 500 " /var/log/nginx/access.log | awk '{print $7}' | sort | uniq -c | sort -nr | head -10</code></pre>
+
+    <div class="callout note">
+      <strong class="label">Try It Yourself (2 mins)</strong>
+      Print just the file size (<code>$5</code>) and filename (<code>$9</code>) from <code>ls -l</code>:
+      <pre><code>ls -l | awk '{print $5, $9}'</code></pre>
+    </div>
+
+    <h2>32. Modern Text Editors vs. Word Processors (and Linux Office Tools)</h2>
+    <p>
+      <strong>Word processors</strong> (MS Word, LibreOffice Writer, WordCraft) are <strong>WYSIWYG</strong>—they store invisible XML formatting and curly quotes that instantly break compilers and config files.
+      <strong>Code / Text editors</strong> save clean, raw <strong>plain text (UTF-8)</strong> with syntax highlighting, autocomplete, and Git support.
+    </p>
+    <ul>
+      <li><strong>Modern Code Editors:</strong> <strong>VS Code / VSCodium</strong> (industry standard; VSCodium is telemetry-free), <strong>Zed</strong> (blazing-fast Rust GUI editor), <strong>Neovim / Helix</strong> (terminal-native), and <strong>Markdown (<code>.md</code>) + Obsidian</strong> for READMEs and study notes.</li>
+    </ul>
+    <table>
+      <thead>
+        <tr><th>Office Tool</th><th>Best For</th><th>Why People Pick It</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>LibreOffice</strong></td><td>Full office suite</td><td>Free, open-source, offline, and pre-installed on most desktop distros (Writer, Calc, Impress).</td></tr>
+        <tr><td><strong>WordCraft</strong></td><td>Modern MS Word alternative</td><td>Open-source word processor written in <strong>pure Rust</strong> with a familiar ribbon UI, native <code>.docx</code> support, track changes, academic citations (APA/MLA/IEEE), offline privacy, and CLI (<code>wordcraft.cli</code>) + MCP automation. Available via Flatpak, Snap, AppImage, <code>.deb</code>, and <code>.rpm</code>.</td></tr>
+        <tr><td><strong>ONLYOFFICE</strong></td><td>MS Office layout fidelity</td><td>Free open-source suite with strong <code>.docx</code>, <code>.xlsx</code>, and <code>.pptx</code> compatibility.</td></tr>
+        <tr><td><strong>Google Docs / Office 365</strong></td><td>Group projects</td><td>Runs right in Firefox or Chrome on Linux—zero install needed.</td></tr>
+        <tr><td><strong>LaTeX / Typst</strong></td><td>Lab reports, theses &amp; resumes</td><td>Plain text compiled into publication-grade PDFs (Typst is the fast, modern Rust alternative to LaTeX).</td></tr>
+      </tbody>
+    </table>
+
+    <div class="part-header">Part 5: Real-World Survival — Apps, Hardware, Commercial Software &amp; Troubleshooting</div>
+
+    <h2>33. Decoding Linux App Downloads (<code>Flatpak</code>, <code>AppImage</code>, <code>.deb</code>, <code>.rpm</code>, <code>Snap</code>)</h2>
+    <table>
+      <thead>
+        <tr><th>Format</th><th>What It Is</th><th>When to Pick It</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Distro Package Manager</strong></td><td>Official curated packages (<code>apt</code>, <code>dnf</code>, <code>pacman</code>)</td><td><strong>Always check here first</strong> for CLI tools, libraries, and core apps.</td></tr>
+        <tr><td><strong>Flatpak</strong> (Flathub)</td><td>Universal sandboxed desktop apps</td><td><strong>Best default for GUI apps</strong> (Discord, Spotify, OBS, WordCraft) across distros.</td></tr>
+        <tr><td><strong><code>.deb</code> / <code>.rpm</code></strong></td><td>Native installer files</td><td><code>.deb</code> for Ubuntu/Debian/Mint; <code>.rpm</code> for Fedora/RHEL.</td></tr>
+        <tr><td><strong>AppImage</strong></td><td>Portable single-file app</td><td>Download, run <code>chmod +x App.AppImage</code>, and launch—no install step!</td></tr>
+        <tr><td><strong>Snap</strong></td><td>Canonical's universal format</td><td>Built into Ubuntu; auto-updates in the background.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>34. Commercial Software &amp; Gaming on Linux (and Why It's Controversial)</h2>
+    <p>Linux isn't limited to free open-source apps. Commercial software and gaming work through three main paths:</p>
+    <ol>
+      <li><strong>Direct Purchase &amp; Native Linux Builds:</strong> JetBrains IDEs (IntelliJ, PyCharm, CLion), Sublime Text, DaVinci Resolve, Bitwig Studio, MATLAB, 1Password, Slack, Zoom, and Spotify all ship official native Linux builds.</li>
+      <li><strong>Steam &amp; Proton (Plus Wine &amp; Bottles):</strong> Valve's <strong>Steam</strong> uses <strong>Proton</strong> (built on <strong>Wine</strong> + <strong>Vulkan</strong>) to translate Windows game calls into native Linux calls on the fly—making thousands of Windows games run smoothly. For non-Steam Windows apps, <strong>Wine</strong> and <strong>Bottles</strong> run Windows <code>.exe</code> installers in isolated sandboxes.</li>
+      <li><strong>Web Apps &amp; VMs (Escape Hatch):</strong> Browser apps (Figma, Google Workspace, Office 365) work natively in Firefox/Chrome; for stubborn Windows-only tools (Adobe Creative Cloud, SolidWorks, or kernel-level anti-cheat games), use a quick Windows VM or dual-boot.</li>
+    </ol>
+    <div class="callout note">
+      <strong class="label">Why Is This Controversial?</strong>
+      <strong>Free-software purists</strong> (GNU ethos) argue proprietary binaries can't be audited or fixed, often include DRM/telemetry, and Proton can reduce incentive for true native Linux ports.
+      <strong>Pragmatists</strong> (including Linus Torvalds) argue that if JetBrains, NVIDIA drivers, and Steam/Proton let millions of engineers and students switch to Linux full-time, that grows the ecosystem for everyone.
+      <em>Pro Enough take:</em> prefer open-source when it's great, and never feel guilty using commercial tools or Proton to get work done or unwind.
+    </div>
+
+    <h2>35. Hardware Reality Check: NVIDIA, Wi-Fi &amp; Dual-Booting</h2>
+    <ul>
+      <li><strong>GPUs:</strong> AMD and Intel drivers are open-source and baked into the kernel. <strong>NVIDIA</strong> works great too (especially for local AI/Ollama)—just install the proprietary driver via your distro's Driver Manager or package manager (not random <code>.run</code> scripts).</li>
+      <li><strong>Secure Boot:</strong> Occasionally blocks unsigned kernel modules (VirtualBox, NVIDIA). Most major distros handle it automatically, or you can toggle it in BIOS/UEFI.</li>
+      <li><strong>Dual-Booting with Windows:</strong> Works great (especially on separate SSDs). If a Windows update ever resets your boot order past <strong>GRUB</strong>, don't panic—your Linux partition is fine; just put Linux back at the top in your motherboard's boot menu (<code>F12</code>/<code>F2</code>).</li>
+    </ul>
+
+    <h2>36. System Snapshots &amp; Backups (<code>Timeshift</code> / <code>Btrfs</code>)</h2>
+    <p>
+      <strong>Timeshift</strong> is Linux's Time Machine / System Restore: schedule automatic snapshots of your OS files (instantaneous on <strong>Btrfs</strong>) so a bad driver or risky tweak becomes a 60-second rollback.
+      <em>Remember:</em> Timeshift protects the <strong>OS</strong>—still back up your personal files in <code>/home</code> via Git and an external drive or encrypted cloud backup.
+    </p>
+
+    <h2>37. Your First 10 Minutes on a Fresh Linux Dev Box</h2>
+    <pre><code>sudo apt update &amp;&amp; sudo apt upgrade -y
+sudo apt install -y git curl build-essential htop ripgrep jq
+
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+
+ssh-keygen -t ed25519 -C "you@example.com"
+cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</code></pre>
+
+    <h2>38. The 5-Step "Something Broke—Now What?" Playbook</h2>
+    <ol>
+      <li><strong>Read the actual error message</strong> (usually the last 5 lines!).</li>
+      <li><strong>Check typos &amp; permissions:</strong> right folder (<code>pwd</code>), executable bit (<code>ls -la</code>, <code>chmod +x</code>), or missing <code>sudo</code>?</li>
+      <li><strong>Check the logs:</strong> <code>journalctl -u &lt;service&gt; -n 50</code> or <code>/var/log/</code>.</li>
+      <li><strong>Check resources &amp; ports:</strong> disk full (<code>df -h</code>), out of RAM (<code>free -h</code>), or port already taken (<code>sudo ss -tulpn</code>)?</li>
+      <li><strong>Search the Arch Wiki</strong> (<code>wiki.archlinux.org</code>)—even if you're on Ubuntu or Fedora, it's the best Linux troubleshooting resource on Earth.</li>
+    </ol>
+
+    <section class="cheat-sheet">
+      <div class="part-header">Appendix A: The "Pro Enough" 1-Page CLI Cheat Sheet</div>
+      <table>
+        <thead>
+          <tr><th>Task</th><th>Command</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Where am I?</td><td><code>pwd</code></td><td>Print working directory</td></tr>
+          <tr><td>List everything</td><td><code>ls -la</code></td><td>Hidden <code>.dotfiles</code> &amp; permissions</td></tr>
+          <tr><td>Change directory</td><td><code>cd /path</code> / <code>cd ~</code> / <code>cd ..</code></td><td>Home (<code>~</code>), parent (<code>..</code>)</td></tr>
+          <tr><td>Create folder(s)</td><td><code>mkdir -p a/b/c</code></td><td>Creates parent dirs automatically</td></tr>
+          <tr><td>Copy / Move</td><td><code>cp -r src dst</code> / <code>mv old new</code></td><td><code>-r</code> for recursive folders</td></tr>
+          <tr><td>Delete (careful!)</td><td><code>rm file</code> / <code>rm -rf dir/</code></td><td><strong>No Trash Can!</strong> Double-check first</td></tr>
+          <tr><td>Find files</td><td><code>find . -name "*.py"</code></td><td>Recursive filename search</td></tr>
+          <tr><td>Search inside files</td><td><code>grep -rn "text" .</code></td><td>Recursive text search + line numbers</td></tr>
+          <tr><td>Slice columns / math</td><td><code>awk '{print $1, $3}' file</code></td><td>Extract columns (<code>-F','</code> for CSVs)</td></tr>
+          <tr><td>Local AI / check GPU</td><td><code>ollama run &lt;model&gt;</code> / <code>ollama ps</code></td><td>Run local LLM &amp; check GPU/CPU split</td></tr>
+          <tr><td>Run as admin</td><td><code>sudo &lt;command&gt;</code></td><td>Borrows <code>root</code> for one command</td></tr>
+          <tr><td>Make executable</td><td><code>chmod +x script.sh</code></td><td>Fixes "Permission denied"</td></tr>
+          <tr><td>Check IP &amp; routes</td><td><code>ip a</code> / <code>ip route</code></td><td>Modern replacement for <code>ifconfig</code></td></tr>
+          <tr><td>Check / set hostname</td><td><code>hostname</code> / <code>sudo hostnamectl set-hostname &lt;name&gt;</code></td><td>Machine name</td></tr>
+          <tr><td>Remote terminal</td><td><code>ssh user@host</code></td><td>Encrypted remote login</td></tr>
+          <tr><td>Copy / sync over SSH</td><td><code>scp file user@host:/path/</code> / <code>rsync -avz ./src/ user@host:/dst/</code></td><td>Encrypted file transfer</td></tr>
+          <tr><td>Disk &amp; RAM</td><td><code>df -h</code> / <code>du -sh *</code> / <code>free -h</code></td><td>Human-readable sizes</td></tr>
+          <tr><td>Processes &amp; ports</td><td><code>htop</code> / <code>sudo ss -tulpn</code></td><td>Running apps &amp; open ports</td></tr>
+          <tr><td>Services &amp; logs</td><td><code>sudo systemctl status &lt;svc&gt;</code> / <code>journalctl -u &lt;svc&gt; -n 50</code></td><td>Manage background services</td></tr>
+          <tr><td>Pack / unpack tar</td><td><code>tar -czvf a.tar.gz dir/</code> / <code>tar -xzvf a.tar.gz</code></td><td>Create / extract <code>.tar.gz</code></td></tr>
+          <tr><td>Quick help</td><td><code>&lt;cmd&gt; --help</code> / <code>man &lt;cmd&gt;</code></td><td>Built-in docs</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="glossary">
+      <div class="part-header">Appendix B: The "Pro Enough" Glossary of Technical Terms</div>
+      <p>Every technical term, acronym, and piece of Linux jargon mentioned in this guide—translated into plain English.</p>
+
+      <div class="glossary-letter">A</div>
+      <dl>
+        <dt>Alias</dt>
+        <dd>A custom shortcut you create for a longer command (for example, <code>alias gs="git status"</code> in your <code>~/.bashrc</code>).</dd>
+        <dt>API (Application Programming Interface)</dt>
+        <dd>A structured way for programs to talk to each other—often over HTTP/HTTPS—sending and receiving data (commonly JSON).</dd>
+        <dt>AppImage</dt>
+        <dd>A single, self-contained executable file format for Linux desktop apps—just download it, mark it executable (<code>chmod +x</code>), and run it on almost any distro.</dd>
+        <dt>Arch Linux</dt>
+        <dd>A minimalist, DIY, rolling-release Linux distribution loved by tinkerers for its up-to-date packages and legendary documentation (the Arch Wiki).</dd>
+        <dt><code>awk</code></dt>
+        <dd>A classic Unix/Linux text-processing language and CLI tool for slicing files into columns (<code>$1</code>, <code>$2</code>), filtering rows by conditions, and doing quick math right in the terminal.</dd>
+      </dl>
+
+      <div class="glossary-letter">B</div>
+      <dl>
+        <dt>Bash (Bourne-Again SHell)</dt>
+        <dd>The default command-line shell on most Linux distributions, servers, and CI/CD runners. Used both interactively and for writing automation scripts.</dd>
+        <dt>Binary / Executable</dt>
+        <dd>A compiled program file (like <code>/usr/bin/git</code> or <code>/usr/bin/python3</code>) that the operating system can run directly.</dd>
+        <dt>Bottles</dt>
+        <dd>A friendly Linux GUI app built on Wine that lets you install and run Windows software inside clean, isolated sandboxes.</dd>
+        <dt>Btrfs (B-Tree Filesystem)</dt>
+        <dd>A modern Linux filesystem (default on Fedora and popular on Mint/Arch) with built-in instant snapshots and rollback support.</dd>
+      </dl>
+
+      <div class="glossary-letter">C</div>
+      <dl>
+        <dt>cgroups (Control Groups)</dt>
+        <dd>A built-in Linux kernel feature that limits and meters how much CPU, memory, and I/O a group of processes can use—one of the two core building blocks of containers.</dd>
+        <dt>CI/CD (Continuous Integration / Continuous Deployment)</dt>
+        <dd>Automated pipelines (such as GitHub Actions or GitLab CI) that test, build, and deploy your code whenever you push changes—almost always running on Linux.</dd>
+        <dt>CLI (Command Line Interface)</dt>
+        <dd>A text-based way of interacting with your computer by typing commands into a terminal instead of clicking buttons in a GUI.</dd>
+        <dt>Closed-Source (Proprietary Software)</dt>
+        <dd>Software whose source code is kept secret by its owner (like Windows or macOS), restricting users from inspecting, modifying, or redistributing it.</dd>
+        <dt>Compiler (<code>gcc</code>)</dt>
+        <dd>A program that translates human-readable source code (like C or C++) into machine-code binaries the CPU can execute.</dd>
+        <dt>Container</dt>
+        <dd>A lightweight, isolated package containing an application and all its dependencies that shares the host machine's Linux kernel and starts in milliseconds.</dd>
+        <dt>Container Runtime</dt>
+        <dd>The low-level engine (like Docker Engine, containerd, or Podman) responsible for starting, stopping, and isolating containers on a host.</dd>
+        <dt>Control Plane</dt>
+        <dd>The "brain" of a Kubernetes cluster that monitors server health, schedules containers onto machines, and keeps the cluster matching your desired state.</dd>
+        <dt>Cron / Crontab</dt>
+        <dd>Linux's built-in time-based job scheduler. You edit your schedule table (<code>crontab</code>) to run scripts automatically on a recurring timetable.</dd>
+      </dl>
+
+      <div class="glossary-letter">D</div>
+      <dl>
+        <dt>Daemon / Service</dt>
+        <dd>A background program (like a web server, database, or SSH server) that runs continuously without needing a user logged in. Usually managed by <code>systemd</code>.</dd>
+        <dt>Default Gateway</dt>
+        <dd>The IP address of your router—the "front door" your computer sends network traffic to whenever the destination isn't on your local network.</dd>
+        <dt>Desktop Environment</dt>
+        <dd>The full graphical interface bundle on desktop Linux (windows, taskbar, menus, file manager, settings—e.g., GNOME, KDE Plasma, Cinnamon).</dd>
+        <dt>DHCP (Dynamic Host Configuration Protocol)</dt>
+        <dd>The automatic service (usually on your router) that hands out IP addresses, gateway info, and DNS servers to devices when they join a network.</dd>
+        <dt>Directory</dt>
+        <dd>The Linux/Unix word for a folder.</dd>
+        <dt>Distro (Distribution)</dt>
+        <dd>A complete, packaged version of Linux combining the Linux kernel, GNU/system tools, a package manager, and (usually) a desktop environment (e.g., Ubuntu, Fedora, Arch).</dd>
+        <dt>DNS (Domain Name System)</dt>
+        <dd>The internet's phonebook—translates human-friendly domain names like <code>github.com</code> into IP addresses.</dd>
+        <dt>Docker / Podman</dt>
+        <dd>Popular tools for building, packaging, and running Linux containers.</dd>
+        <dt>Dotfiles</dt>
+        <dd>Hidden configuration files and folders whose names start with a dot (<code>.</code>), such as <code>~/.bashrc</code>, <code>~/.zshrc</code>, and <code>~/.ssh/</code>. Hidden from plain <code>ls</code> until you pass <code>-a</code>.</dd>
+        <dt>DRM (Digital Rights Management)</dt>
+        <dd>Copy-protection software embedded in some commercial games and media that restricts how or where files can be run.</dd>
+        <dt>Dual-Boot</dt>
+        <dd>Installing two operating systems (such as Linux and Windows) side-by-side on the same computer and choosing which one to launch at startup.</dd>
+      </dl>
+
+      <div class="glossary-letter">E</div>
+      <dl>
+        <dt>Encryption</dt>
+        <dd>Scrambling data mathematically so that only authorized parties with the right key can read it—what keeps SSH and HTTPS safe on public Wi-Fi.</dd>
+        <dt>Environment Variable</dt>
+        <dd>A named key-value pair (like <code>PATH</code> or <code>HOME</code>) stored in your shell session that programs read to learn about their surroundings or configuration.</dd>
+      </dl>
+
+      <div class="glossary-letter">F</div>
+      <dl>
+        <dt>Filesystem</dt>
+        <dd>The hierarchical tree structure (starting at <code>/</code>) that organizes all files, folders, and devices on a Linux machine.</dd>
+        <dt>Firewall (<code>ufw</code>)</dt>
+        <dd>A security gatekeeper that blocks or allows incoming and outgoing network traffic based on ports and rules. <code>ufw</code> (<em>Uncomplicated Firewall</em>) is a friendly frontend on Ubuntu/Debian.</dd>
+        <dt>Fish (Friendly Interactive Shell)</dt>
+        <dd>A user-friendly alternative shell with out-of-the-box autosuggestions and syntax highlighting (uses a different scripting syntax than Bash).</dd>
+        <dt>Flag / Option</dt>
+        <dd>A modifier passed to a CLI command (like <code>-l</code>, <code>-a</code>, or <code>--help</code>) to change how it behaves. Single-letter flags can often be combined (<code>ls -la</code>).</dd>
+        <dt>Flatpak</dt>
+        <dd>A universal, sandboxed package format for installing desktop GUI apps across almost any Linux distro.</dd>
+        <dt>FTP (File Transfer Protocol)</dt>
+        <dd>A legacy protocol for transferring files between computers in unencrypted plain text—largely replaced by SFTP, SCP, and <code>rsync</code> over SSH.</dd>
+        <dt><code>fzf</code> (Fuzzy Finder)</dt>
+        <dd>A fast interactive CLI filter that lets you fuzzy-search files, command history (<code>Ctrl+R</code>), or Git branches with a few keystrokes.</dd>
+      </dl>
+
+      <div class="glossary-letter">G</div>
+      <dl>
+        <dt>Git</dt>
+        <dd>The standard version control system software engineers use to track code changes and collaborate (also created by Linus Torvalds!).</dd>
+        <dt>GNU</dt>
+        <dd>The free-software project ("GNU's Not Unix") started by Richard Stallman in the 1980s that produced the core tools, shell, and compiler paired with the Linux kernel.</dd>
+        <dt>GRUB (Grand Unified Bootloader)</dt>
+        <dd>The startup menu on most Linux machines that lets you choose which OS (in a dual-boot setup) or kernel version to boot.</dd>
+        <dt>GUI (Graphical User Interface)</dt>
+        <dd>Visual point-and-click interfaces with windows, icons, and menus.</dd>
+      </dl>
+
+      <div class="glossary-letter">H</div>
+      <dl>
+        <dt>Home Directory (<code>~</code> / <code>/home/&lt;user&gt;</code>)</dt>
+        <dd>Your personal folder on Linux where your files, code projects, and personal dotfiles live.</dd>
+        <dt>Hostname &amp; <code>/etc/hosts</code></dt>
+        <dd>A human-readable name for a computer on a network (e.g., <code>dev-box</code>). <code>/etc/hosts</code> is a local lookup file where you can manually map hostnames to IP addresses.</dd>
+        <dt>HTTP / HTTPS</dt>
+        <dd>The protocols web browsers and REST APIs use to communicate. HTTPS adds TLS encryption so traffic can't be eavesdropped on.</dd>
+        <dt>Hypervisor</dt>
+        <dd>Software (like VirtualBox, VMware, UTM, or Linux KVM) that creates and runs Virtual Machines by emulating hardware.</dd>
+        <dt>Hyprland</dt>
+        <dd>A modern, fast, eye-candy Wayland tiling window manager popular with keyboard-driven Linux developers (and the compositor used by Omarchy).</dd>
+      </dl>
+
+      <div class="glossary-letter">I</div>
+      <dl>
+        <dt>IP Address (IPv4)</dt>
+        <dd>A numerical network address (four numbers like <code>192.168.1.42</code>) that identifies a device so other machines know where to send packets.</dd>
+        <dt>ISO Image (<code>.iso</code>)</dt>
+        <dd>A single disk-image file containing an entire operating system installer, commonly flashed onto a USB stick to create a Live USB.</dd>
+      </dl>
+
+      <div class="glossary-letter">J</div>
+      <dl>
+        <dt>JSON (JavaScript Object Notation)</dt>
+        <dd>A lightweight, human-readable text format for structured data (<code>{"name": "alex"}</code>), widely used by APIs and config files (easily parsed in the CLI with <code>jq</code>).</dd>
+      </dl>
+
+      <div class="glossary-letter">K</div>
+      <dl>
+        <dt>Kernel</dt>
+        <dd>The core engine of an operating system. It talks directly to your hardware (CPU, RAM, disks, network card) and manages processes, memory, and security.</dd>
+        <dt>Kubernetes (K8s)</dt>
+        <dd>An open-source container orchestrator that automatically deploys, scales, load-balances, and heals fleets of containers across clusters of servers.</dd>
+      </dl>
+
+      <div class="glossary-letter">L</div>
+      <dl>
+        <dt>LaTeX / Typst</dt>
+        <dd>Plain-text typesetting systems used by students and researchers to compile math-heavy papers, lab reports, and resumes into publication-grade PDFs (Typst is the modern, faster Rust-based alternative to LaTeX).</dd>
+        <dt>LibreOffice</dt>
+        <dd>The classic, free, open-source Linux office suite (Writer, Calc, Impress) that ships pre-installed on many desktop distros.</dd>
+        <dt>Live USB (Live OS)</dt>
+        <dd>A bootable USB thumb drive containing a complete Linux OS you can run directly in RAM without installing anything or modifying your hard drive.</dd>
+        <dt>LLM (Large Language Model)</dt>
+        <dd>An AI model trained on massive amounts of text and code (such as Llama, Qwen, or DeepSeek) that can be run locally via tools like Ollama.</dd>
+        <dt>Localhost (<code>127.0.0.1</code>)</dt>
+        <dd>A special loopback address that always points back to the exact machine you're currently sitting on.</dd>
+      </dl>
+
+      <div class="glossary-letter">M</div>
+      <dl>
+        <dt>Man Pages (<code>man</code>)</dt>
+        <dd>Built-in offline reference manuals for Linux commands and system files (e.g., <code>man grep</code>).</dd>
+        <dt>Markdown (<code>.md</code>)</dt>
+        <dd>A lightweight plain-text formatting syntax (<code>#</code> for headings, <code>**bold**</code>, <code>`code`</code>) that engineers use for READMEs, docs, and notes.</dd>
+        <dt>Mount / Mount Point (<code>/mnt</code>, <code>/media</code>)</dt>
+        <dd>Attaching a storage device (like a USB stick, external drive, or network share) to a directory in the Linux filesystem tree so you can access its files.</dd>
+      </dl>
+
+      <div class="glossary-letter">N</div>
+      <dl>
+        <dt>Namespaces</dt>
+        <dd>A built-in Linux kernel feature that isolates what a process can <em>see</em> (its own process list, network interfaces, and filesystem view)—the other core building block of containers alongside <code>cgroups</code>.</dd>
+        <dt>NAT (Network Address Translation)</dt>
+        <dd>A technique used by routers to let many devices with Private IPs on a local network share a single Public IP address on the internet.</dd>
+        <dt>Neovim / Vim</dt>
+        <dd>Fast, keyboard-centric terminal text editors. Vim is installed on nearly every Linux server; Neovim is its modern, extensible successor.</dd>
+        <dt>Network Interface</dt>
+        <dd>A physical or virtual network connection on your machine (like <code>eth0</code>/<code>enp...</code> for Ethernet, <code>wlan0</code>/<code>wlp...</code> for Wi-Fi, or <code>lo</code> for localhost).</dd>
+        <dt>NetworkManager (<code>nmcli</code>) &amp; Netplan</dt>
+        <dd>Modern Linux tools for configuring Wi-Fi, Ethernet, DHCP, and Static IPs (<code>nmcli</code> is common on desktops/Fedora/Ubuntu; Netplan is common on Ubuntu servers).</dd>
+      </dl>
+
+      <div class="glossary-letter">O</div>
+      <dl>
+        <dt>Ollama</dt>
+        <dd>A lightweight local AI runtime that lets you download and run open-weight LLMs right on your own Linux machine with one command.</dd>
+        <dt>Omarchy</dt>
+        <dd>An opinionated, pre-configured (<em>"omakase"</em>) Arch Linux + Hyprland developer OS created by DHH, designed to deliver a fast, themed, keyboard- and AI-agent-ready workstation out of the box.</dd>
+        <dt>Open-Source</dt>
+        <dd>Software whose source code is publicly available under a license that lets anyone inspect, modify, and share it.</dd>
+      </dl>
+
+      <div class="glossary-letter">P</div>
+      <dl>
+        <dt>Package Manager (<code>apt</code>, <code>dnf</code>, <code>pacman</code>)</dt>
+        <dd>The CLI tool that installs, updates, and removes software and its dependencies from trusted repositories.</dd>
+        <dt>Packet Capture (<code>.pcap</code>)</dt>
+        <dd>A recorded file of raw network traffic captured by tools like <code>tcpdump</code> or Wireshark for debugging and analysis.</dd>
+        <dt>PATH (<code>$PATH</code>)</dt>
+        <dd>An environment variable listing the directories (separated by <code>:</code>) that your shell searches whenever you type a command name.</dd>
+        <dt>Permissions (<code>rwx</code>, <code>chmod</code>, <code>chown</code>)</dt>
+        <dd>Linux's access-control rules defining who can <strong>r</strong>ead, <strong>w</strong>rite, or e<strong>x</strong>ecute a file or directory across its Owner, Group, and Everyone Else.</dd>
+        <dt>PID (Process ID)</dt>
+        <dd>A unique number Linux assigns to every running program so you can inspect or stop it.</dd>
+        <dt>Pipe (<code>|</code>)</dt>
+        <dd>A shell operator that takes the output (<code>stdout</code>) of one command and feeds it directly as the input (<code>stdin</code>) of the next command.</dd>
+        <dt>Plain Text</dt>
+        <dd>Unencrypted, human-readable text. Great for config files; dangerous for passwords sent over a network.</dd>
+        <dt>Port</dt>
+        <dd>A numbered "door" (0–65535) on an IP address that routes network traffic to a specific program (for example, port <code>22</code> for SSH, <code>80</code> for HTTP, <code>443</code> for HTTPS).</dd>
+        <dt>Private IP vs. Public IP</dt>
+        <dd>Private IPs (<code>192.168.x.x</code>, <code>10.x.x.x</code>) only work inside a local network (home/campus/office); Public IPs are globally routable on the open internet.</dd>
+        <dt>Process</dt>
+        <dd>A running instance of a program in memory.</dd>
+        <dt>Proprietary Driver</dt>
+        <dd>Closed-source hardware driver software provided by a manufacturer (most commonly NVIDIA GPUs on Linux) to unlock full performance and features.</dd>
+        <dt>Proton</dt>
+        <dd>Valve's compatibility layer built into Steam (powered by Wine and Vulkan) that lets thousands of Windows games run smoothly on Linux.</dd>
+      </dl>
+
+      <div class="glossary-letter">Q</div>
+      <dl>
+        <dt>Quantization (<code>Q4</code>, <code>Q8</code>)</dt>
+        <dd>Compressing an AI model's numerical weights (for example, from 16-bit down to 4-bit) so it fits in far less GPU VRAM or system RAM with minimal loss in quality.</dd>
+      </dl>
+
+      <div class="glossary-letter">R</div>
+      <dl>
+        <dt>Recursive (<code>-r</code> / <code>-R</code>)</dt>
+        <dd>Doing an operation not just on a folder itself, but on <em>every</em> file and subfolder nested inside it (used in <code>cp -r</code>, <code>rm -r</code>, <code>grep -r</code>).</dd>
+        <dt>Redirection (<code>&gt;</code>, <code>&gt;&gt;</code>)</dt>
+        <dd>Sending a command's text output into a file instead of printing it on screen (<code>&gt;</code> overwrites; <code>&gt;&gt;</code> appends).</dd>
+        <dt>Regex (Regular Expression)</dt>
+        <dd>A compact pattern-matching syntax used by tools like <code>grep</code>, <code>ripgrep</code>, and <code>sed</code> to search for flexible text patterns (such as <code>"404|500"</code>).</dd>
+        <dt>Repository (Repo)</dt>
+        <dd>Either a curated server hosting software packages for your distro's package manager, or a Git project folder storing code and its history.</dd>
+        <dt>RHEL (Red Hat Enterprise Linux)</dt>
+        <dd>A commercially supported enterprise Linux distribution widely used in corporations; Fedora is its upstream community testing ground, and Rocky/AlmaLinux are free compatible clones.</dd>
+        <dt><code>ripgrep</code> (<code>rg</code>)</dt>
+        <dd>A blazing-fast modern replacement for <code>grep</code> that automatically respects <code>.gitignore</code> and skips binary files.</dd>
+        <dt>Rolling Release</dt>
+        <dd>A distro update model (used by Arch Linux) where software is updated continuously rather than waiting for big numbered versions every 6–24 months.</dd>
+        <dt><code>root</code> vs. <code>/</code> vs. <code>/root</code></dt>
+        <dd>Three related terms: <code>root</code> is the all-powerful superuser account (UID 0); <code>/</code> is the top-level root directory of the entire filesystem; <code>/root</code> is the <code>root</code> user's private home directory.</dd>
+        <dt>Router / Routing</dt>
+        <dd>The device and process that forwards network packets between your local network and the wider internet.</dd>
+        <dt><code>rsync</code></dt>
+        <dd>A fast, smart CLI tool for syncing files and folders locally or over SSH—it transfers only the changed parts of files and can resume interrupted transfers.</dd>
+      </dl>
+
+      <div class="glossary-letter">S</div>
+      <dl>
+        <dt>Sandbox</dt>
+        <dd>An isolated environment that restricts what a program can access on your system to limit bugs or security damage.</dd>
+        <dt><code>scp</code> &amp; <code>sftp</code></dt>
+        <dd>Encrypted file-transfer tools built on top of SSH. <code>scp</code> (<em>Secure Copy</em>) does quick one-off copies; <code>sftp</code> (<em>SSH File Transfer Protocol</em>) provides an interactive file-transfer session.</dd>
+        <dt><code>sed</code> (Stream Editor)</dt>
+        <dd>A classic CLI tool for automated find-and-replace and line edits on text streams or files.</dd>
+        <dt>Secure Boot</dt>
+        <dd>A UEFI firmware security feature that verifies operating systems and kernel drivers are cryptographically signed before loading them.</dd>
+        <dt>Shell</dt>
+        <dd>The command-interpreter program (like Bash, Zsh, or Fish) running inside your terminal that parses what you type and talks to the OS.</dd>
+        <dt>Shell Script (<code>.sh</code>) &amp; Shebang (<code>#!/usr/bin/env bash</code>)</dt>
+        <dd>A text file containing a series of shell commands to run as a program. The first line (<code>#!...</code>, called a <em>shebang</em>) tells Linux which interpreter should run the file.</dd>
+        <dt>Snap</dt>
+        <dd>Canonical's sandboxed, auto-updating universal app package format built into Ubuntu.</dd>
+        <dt>SSH (Secure Shell)</dt>
+        <dd>The standard encrypted protocol for logging into remote Linux terminals and transferring files securely over a network.</dd>
+        <dt>SSH Keypair (Public &amp; Private Key)</dt>
+        <dd>A mathematically linked pair of cryptographic files used to log into SSH servers without passwords. You share the <strong>public</strong> key (<code>.pub</code>) freely and guard the <strong>private</strong> key like a house key.</dd>
+        <dt>Standard Streams (<code>stdin</code>, <code>stdout</code>, <code>stderr</code>)</dt>
+        <dd>The three default text channels every CLI program has: standard input (keyboard/pipe in), standard output (normal results), and standard error (error messages).</dd>
+        <dt>Static IP</dt>
+        <dd>An IP address manually assigned to a machine so it stays fixed rather than changing over time via DHCP.</dd>
+        <dt><code>sudo</code> (Superuser Do)</dt>
+        <dd>A command that lets an authorized regular user temporarily run a single command with <code>root</code> administrator privileges.</dd>
+        <dt>Swap Memory</dt>
+        <dd>Disk space reserved as overflow memory if your computer runs out of physical RAM.</dd>
+        <dt>Symbolic Link (Symlink)</dt>
+        <dd>A lightweight pointer file (<code>ln -s</code>) that redirects to another file or directory elsewhere in the filesystem.</dd>
+        <dt><code>systemd</code> (<code>systemctl</code>, <code>journalctl</code>)</dt>
+        <dd>The standard Linux init system and service manager responsible for booting the OS, managing background services (<code>systemctl</code>), and collecting system logs (<code>journalctl</code>).</dd>
+      </dl>
+
+      <div class="glossary-letter">T</div>
+      <dl>
+        <dt>Tailscale</dt>
+        <dd>A zero-config mesh VPN built on WireGuard that connects your laptops, Raspberry Pis, and servers over private encrypted IPs without needing router port forwarding.</dd>
+        <dt>Tarball (<code>.tar.gz</code>)</dt>
+        <dd>A folder or set of files bundled together with <code>tar</code> and compressed with <code>gzip</code>—Linux's go-to archive format.</dd>
+        <dt>TCP / UDP</dt>
+        <dd>The two main transport protocols on IP networks. <strong>TCP</strong> guarantees ordered, reliable delivery (used by web pages and SSH); <strong>UDP</strong> prioritizes low-latency speed (used by DNS, video calls, and gaming).</dd>
+        <dt>Telnet</dt>
+        <dd>An ancient, unencrypted remote-terminal protocol—obsolete for logins because it sends passwords in plain text (replaced by SSH).</dd>
+        <dt>Terminal / Terminal Emulator</dt>
+        <dd>The graphical window (like GNOME Terminal, Ghostty, Alacritty, or iTerm2) that displays text and hosts your shell.</dd>
+        <dt>Terminal Multiplexer (<code>tmux</code>)</dt>
+        <dd>A tool that lets you split one terminal into multiple panes and keep remote sessions running in the background even if you disconnect.</dd>
+        <dt>Tiling Window Manager</dt>
+        <dd>A minimalist desktop interface (like Hyprland or i3) that automatically arranges windows into non-overlapping grids controlled primarily via keyboard shortcuts.</dd>
+        <dt>Timeshift</dt>
+        <dd>A popular Linux system-snapshot tool (similar to Time Machine / System Restore) that lets you roll back OS changes in seconds if an update or tweak breaks something.</dd>
+      </dl>
+
+      <div class="glossary-letter">U</div>
+      <dl>
+        <dt>UEFI / BIOS</dt>
+        <dd>The low-level motherboard firmware that initializes your hardware when you press the power button and hands control over to your OS bootloader (like GRUB).</dd>
+        <dt>UID (User ID)</dt>
+        <dd>The internal number Linux uses to identify a user account (<code>root</code> is always UID <code>0</code>; normal users typically start at <code>1000</code>).</dd>
+        <dt>Unix</dt>
+        <dd>The influential 1970s operating system created at AT&amp;T Bell Labs whose design and philosophy inspired both Linux and macOS.</dd>
+        <dt>UTF-8</dt>
+        <dd>The universal character encoding for plain text files across Linux and the web, supporting every modern alphabet and emoji cleanly.</dd>
+      </dl>
+
+      <div class="glossary-letter">V</div>
+      <dl>
+        <dt>Virtual Machine (VM)</dt>
+        <dd>A complete emulated computer running its own guest operating system and kernel inside a host computer via a hypervisor.</dd>
+        <dt>VPN (Virtual Private Network)</dt>
+        <dd>An encrypted tunnel (like WireGuard or Tailscale) that securely connects remote devices as if they were on the same private local network.</dd>
+        <dt>VRAM (Video RAM)</dt>
+        <dd>High-speed memory built directly into your GPU. Fitting a local AI model completely inside VRAM makes inference dramatically faster than running on regular CPU/RAM.</dd>
+        <dt>Vulkan</dt>
+        <dd>A modern, cross-platform, high-performance graphics API used natively on Linux and by Steam's Proton to run 3D games smoothly.</dd>
+      </dl>
+
+      <div class="glossary-letter">W</div>
+      <dl>
+        <dt>Wildcard (<code>*</code>)</dt>
+        <dd>A special pattern character in the shell that matches zero or more characters—for example, <code>*.py</code> matches every Python file in a folder.</dd>
+        <dt>Wine</dt>
+        <dd>A compatibility layer ("Wine Is Not an Emulator") that translates Windows API calls into native Linux calls so Windows apps and games can run without a full Windows VM.</dd>
+        <dt>Wireshark</dt>
+        <dd>The industry-standard graphical network packet analyzer for inspecting live network traffic and <code>.pcap</code> captures.</dd>
+        <dt>WordCraft</dt>
+        <dd>A modern, open-source word processor written in pure Rust featuring a familiar ribbon UI, native <code>.docx</code> support, academic citations, offline privacy, and CLI/MCP developer automation.</dd>
+        <dt>WSL / WSL2 (Windows Subsystem for Linux)</dt>
+        <dd>A built-in Windows feature that lets you run a real Linux environment and terminal directly alongside Windows.</dd>
+        <dt>WYSIWYG ("What You See Is What You Get")</dt>
+        <dd>Visual editors like word processors where formatting appears on screen as it will print—great for essays and reports, bad for source code.</dd>
+      </dl>
+
+      <div class="glossary-letter">Z</div>
+      <dl>
+        <dt>Zsh (Z Shell)</dt>
+        <dd>A popular, Bash-compatible shell (and the default on macOS) known for rich autocompletion, themes, and plugins.</dd>
+      </dl>
+
+      <div class="footer-box">
+        <strong>One Final Rule of Being "Pro Enough":</strong> You are going to break something eventually—a config file, a path, a permission.
+        <strong>That's normal.</strong> Read the error message, check the logs, search the docs, and fix it. That's how you level up.
+      </div>
+    </section>
+  </main>
+</body>
+</html>

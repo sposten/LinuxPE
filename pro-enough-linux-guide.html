@@ -316,6 +316,8 @@
         page-break-inside: avoid;
       }
       table { font-size: 9pt; page-break-inside: avoid; }
+      .cheat-sheet table { font-size: 8.2pt; }
+      .cheat-sheet th, .cheat-sheet td { padding: 0.28rem 0.5rem; }
       td code { overflow-wrap: anywhere; }
       .callout, .diagram-box { page-break-inside: avoid; overflow: visible; }
       h2, .part-header { page-break-after: avoid; }
@@ -336,6 +338,7 @@
         <strong>Pro Enough</strong>—comfortable enough to navigate, build, troubleshoot, and deploy
         without panicking when the GUI disappears.
       </p>
+      <p class="subtitle"><em>Last updated: December 2026. Linux moves fast—tool versions and model names especially—so double-check anything that looks dated.</em></p>
     </header>
 
     <div class="part-header">Part 1: The Foundations</div>
@@ -433,7 +436,7 @@ uname -r</code></pre>
     <h2>4. <code>sudo</code>, <code>root</code>, and Why Your Password Matters</h2>
     <ul>
       <li><strong>Regular user accounts</strong> (e.g., <code>alex</code>) can only break their own files—not the OS.</li>
-      <li><strong><code>root</code> (the superuser, UID 0)</strong> has god-mode and zero guardrails.</li>
+      <li><strong><code>root</code> (the superuser, UID 0)</strong> has god-mode and almost zero guardrails.</li>
       <li><strong><code>sudo</code> ("Superuser Do")</strong> lets your regular account borrow <code>root</code> powers for <em>one command at a time</em>.</li>
     </ul>
     <pre><code># Fails as a regular user
@@ -459,18 +462,19 @@ sudo whoami</code></pre>
       <em>Watch out:</em> <code>/</code> is the root directory, <code>root</code> is the superuser, and <code>/root</code> is the superuser's private home folder.
     </p>
     <div class="diagram-box">
-      <pre style="margin:0;"><code>/                        &lt;-- Root of the entire filesystem
+      <pre style="margin:0;"><code>/                  &lt;-- Root of the entire filesystem
 ├── home/
-│   └── alex/   (~)      &lt;-- Your personal home folder (90% of your life!)
-├── root/                &lt;-- The root superuser's private home
-├── etc/                 &lt;-- System config files ("Editable Text Configs")
-├── usr/bin/             &lt;-- Everyday commands (ls, git, python3)
+│   └── alex/ (~)  &lt;-- Your personal home folder (90% of your life!)
+├── root/          &lt;-- The root superuser's private home
+├── etc/           &lt;-- System config files (originally "et cetera";
+│                      remember it as "Editable Text Configs")
+├── usr/bin/       &lt;-- Everyday commands (ls, git, python3; /bin links here)
 ├── var/
-│   └── log/             &lt;-- System &amp; app logs (check here when stuff breaks)
-├── tmp/                 &lt;-- Temporary scratch space (wiped on reboot)
-├── dev/                 &lt;-- Hardware devices as files (disks, /dev/null)
-├── opt/                 &lt;-- Optional third-party apps
-└── media/ &amp; mnt/        &lt;-- Plugged-in USB drives &amp; mounted shares</code></pre>
+│   └── log/       &lt;-- System &amp; app logs (check here when stuff breaks)
+├── tmp/           &lt;-- Temporary scratch space (usually wiped on reboot)
+├── dev/           &lt;-- Hardware devices as files (disks, /dev/null)
+├── opt/           &lt;-- Optional third-party apps
+└── media/ &amp; mnt/  &lt;-- Plugged-in USB drives &amp; mounted shares</code></pre>
     </div>
 
     <h2>6. Navigating, Moving, Searching &amp; Deleting Files</h2>
@@ -494,7 +498,7 @@ rm -rf build/             # Force-delete directory &amp; everything inside</code
 
     <div class="callout caution">
       <strong class="label">Caution: There Is No Trash Can in the CLI</strong>
-      When you <code>rm</code> something, it is gone. Always double-check your path before running <code>rm -rf</code> (run <code>ls</code> on the target first if unsure).
+      When you <code>rm</code> something, it is gone. Modern <code>rm</code> refuses a bare <code>rm -rf /</code>, but not a stray space: <code>rm -rf ~ /Downloads</code> (instead of <code>~/Downloads</code>) deletes your <strong>entire home folder</strong>. Always double-check your path before running <code>rm -rf</code> (run <code>ls</code> on the exact same path first, or use <code>rm -ri</code> to confirm each file).
     </div>
 
     <div class="callout note">
@@ -508,8 +512,8 @@ rm -rf /tmp/linux-play</code></pre>
 
     <h2>7. Networking 101: Talking From One Machine to Another</h2>
     <ul>
-      <li><strong>IP Addresses:</strong> Your machine's street address on a network (e.g., <code>192.168.1.42</code>). <code>127.0.0.1</code> (<code>localhost</code>) always means <em>this exact computer</em>.</li>
-      <li><strong>Private vs. Public IPs &amp; NAT:</strong> Your router gets <em>one</em> public IP from your ISP and hands out private IPs (<code>192.168.x.x</code>, <code>10.x.x.x</code>) to devices on your Wi-Fi. <strong>NAT</strong> acts like an apartment building's front desk, translating traffic between the shared public IP and each device's private IP.</li>
+      <li><strong>IP Addresses:</strong> Your machine's street address on a network (e.g., <code>192.168.1.42</code>). <code>127.0.0.1</code> (<code>localhost</code>) always means <em>this exact computer</em>. You'll also see longer <strong>IPv6</strong> addresses (like <code>2001:db8::42</code>); IPv6's localhost is <code>::1</code>.</li>
+      <li><strong>Private vs. Public IPs &amp; NAT:</strong> Your router gets <em>one</em> public IP from your ISP and hands out private IPs (<code>192.168.x.x</code>, <code>10.x.x.x</code>, or <code>172.16–31.x.x</code>) to devices on your Wi-Fi. <strong>NAT</strong> acts like an apartment building's front desk, translating traffic between the shared public IP and each device's private IP.</li>
       <li><strong>DHCP vs. Static IP:</strong> By default, routers lease IPs automatically via <strong>DHCP</strong>. For servers or a Raspberry Pi, assign a <strong>Static IP</strong> so its address never changes.</li>
     </ul>
     <pre><code>ip a                                    # Show network interfaces &amp; IP addresses
@@ -524,6 +528,18 @@ sudo nmcli con mod "Wired connection 1" \
   ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 \
   ipv4.dns "1.1.1.1 8.8.8.8" ipv4.method manual
 sudo nmcli con up "Wired connection 1"</code></pre>
+
+    <div class="callout tip">
+      <strong class="label">Tip: The #1 "Works on My Laptop, Nobody Else Can Reach It" Bug</strong>
+      A server listening on <code>127.0.0.1</code> only accepts connections from <em>the same machine</em>. To let other machines (or Docker port mappings) reach it, it must listen on <code>0.0.0.0</code> ("every network interface")—most dev servers have a flag like <code>--host 0.0.0.0</code>.
+    </div>
+
+    <p><strong>DNS</strong> (the internet's phonebook) turns names like <code>github.com</code> into IPs. If <code>ping 8.8.8.8</code> works but websites don't, suspect DNS:</p>
+    <pre><code># Which IP does this name point to? (install dnsutils/bind-utils if missing)
+dig github.com +short
+
+# Which DNS servers is my machine using? (systemd distros)
+resolvectl status</code></pre>
 
     <h2>8. Moving Files Across Machines: From FTP to SSH</h2>
     <p>
@@ -541,6 +557,7 @@ sftp alex@192.168.1.50
 
 # Fast, resumable folder sync over SSH
 rsync -avz ./project/ alex@192.168.1.50:/home/alex/proj/</code></pre>
+    <p><strong>Watch the trailing slash!</strong> <code>./project/</code> copies the folder's <em>contents</em>; <code>./project</code> copies the folder itself (giving you <code>proj/project/</code>). Add <code>--dry-run</code> to preview first.</p>
 
     <div class="part-header">Part 2: Two Big Concepts Before Anything Else</div>
 
@@ -551,7 +568,7 @@ rsync -avz ./project/ alex@192.168.1.50:/home/alex/proj/</code></pre>
     </p>
     <p><strong>Why Bash (Bourne-Again SHell) is the universal default:</strong></p>
     <ul>
-      <li><strong>It's everywhere:</strong> Linux servers, Raspberry Pis, cloud VMs, and CI/CD runners ship with Bash out of the box.</li>
+      <li><strong>It's practically everywhere:</strong> Linux servers, Raspberry Pis, cloud VMs, and CI/CD runners ship with Bash out of the box. (Exception: slim container images like Alpine ship only <code>sh</code>, and "distroless" images have no shell at all.)</li>
       <li><strong>Tutorials &amp; scripts assume it:</strong> Almost every setup snippet and deployment script is written for Bash.</li>
       <li><strong>Interactive + scripting in one:</strong> Commands you type live can be saved straight into a <code>.sh</code> script.</li>
     </ul>
@@ -561,7 +578,8 @@ rsync -avz ./project/ alex@192.168.1.50:/home/alex/proj/</code></pre>
     </p>
     <div class="callout note">
       <strong class="label">Try It Yourself (1 min)</strong>
-      <pre><code>echo $SHELL
+      <pre><code>ps -p $$       # The shell running right now
+echo $SHELL    # Your default login shell
 cat /etc/shells</code></pre>
     </div>
 
@@ -603,7 +621,7 @@ cat /etc/shells</code></pre>
         <tr>
           <td><strong>Virtual Machine (VM)</strong></td>
           <td>A whole separate house with its own plumbing</td>
-          <td>~30–60 sec</td>
+          <td>Seconds to ~1 min</td>
           <td>Running a completely different OS (e.g., Windows on Linux) or maximum isolation.</td>
         </tr>
         <tr>
@@ -621,28 +639,69 @@ cat /etc/shells</code></pre>
       </tbody>
     </table>
 
+    <div class="callout note">
+      <strong class="label">Try It Yourself (3 mins)</strong>
+      With Docker installed (or Podman—just swap <code>docker</code> for <code>podman</code>), launch a throwaway Ubuntu container:
+      <pre><code># Download Ubuntu &amp; open a shell (--rm deletes container on exit)
+docker run --rm -it ubuntu bash
+cat /etc/os-release   # Inside: "I'm Ubuntu!" even on a Fedora host
+exit
+docker ps -a          # Yours already cleaned itself up</code></pre>
+    </div>
+    <div class="callout caution">
+      <strong class="label">The <code>docker</code> Group Is Root in Disguise</strong>
+      Adding yourself to the <code>docker</code> group skips <code>sudo</code>, but anyone in it can effectively become <code>root</code>. Fine on your own laptop—don't hand it out on shared servers. (<strong>Podman</strong> runs "rootless" by default.)
+    </div>
+
     <div class="part-header">Part 3: Leveling Up — 17 More Essentials</div>
 
     <h2>11. File Permissions &amp; Ownership (<code>chmod</code>, <code>chown</code>)</h2>
     <p><code>ls -l</code> shows permissions like <code>-rwxr-xr-x</code>: <strong>Owner</strong>, <strong>Group</strong>, <strong>Everyone Else</strong> (<code>r</code>=read, <code>w</code>=write, <code>x</code>=execute).</p>
-    <pre><code>chmod +x deploy.sh          # Make a script executable (fixes "Permission denied")
-chmod 600 ~/.ssh/id_ed25519 # Private: owner read/write only
-sudo chown alex:alex app/   # Change file/folder owner and group</code></pre>
+    <p><strong>The magic numbers:</strong> one digit each for Owner / Group / Everyone, where <code>r</code>=4, <code>w</code>=2, <code>x</code>=1. So <code>755</code> = <code>rwxr-xr-x</code> (scripts), <code>644</code> = <code>rw-r--r--</code> (normal files), <code>600</code> = <code>rw-------</code> (SSH keys &amp; secrets).</p>
+    <pre><code># Make a script executable (fixes "Permission denied")
+chmod +x deploy.sh
+
+# Owner read/write only (SSH refuses keys others can read)
+chmod 600 ~/.ssh/id_ed25519
+
+# Change file/folder owner and group
+sudo chown alex:alex app/</code></pre>
+    <div class="callout note">
+      <strong class="label">Try It Yourself (1 min)</strong>
+      <pre><code>echo 'echo "I ran!"' &gt; /tmp/hi.sh
+/tmp/hi.sh                 # "Permission denied"
+chmod 755 /tmp/hi.sh &amp;&amp; ls -l /tmp/hi.sh &amp;&amp; /tmp/hi.sh</code></pre>
+    </div>
 
     <h2>12. Package Managers (<code>apt</code>, <code>dnf</code>, <code>pacman</code>, Flatpak)</h2>
     <pre><code>sudo apt update &amp;&amp; sudo apt install git curl ripgrep   # Ubuntu / Debian
 sudo dnf install git curl ripgrep                      # Fedora
 sudo pacman -S git curl ripgrep                        # Arch / Omarchy</code></pre>
 
-    <h2>13. Pipes &amp; Redirection (<code>|</code>, <code>&gt;</code>, <code>&gt;&gt;</code>)</h2>
+    <h2>13. Pipes, Redirection &amp; Chaining (<code>|</code>, <code>&gt;</code>, <code>2&gt;&amp;1</code>, <code>&amp;&amp;</code>)</h2>
+    <p>Every command has three streams: <strong>stdin</strong> (0), <strong>stdout</strong> (1), and <strong>stderr</strong> (2, errors).</p>
     <pre><code>ls -la &gt; files.txt                   # Write output to file (overwrites)
 echo "new line" &gt;&gt; notes.txt         # Append output to end of file
-cat server.log | grep ERROR | wc -l  # Chain commands: count lines with ERROR</code></pre>
+cat server.log | grep ERROR | wc -l  # Chain commands: count lines with ERROR
+./build.sh &gt; build.log 2&gt;&amp;1          # Output AND errors into the same file
+find / -name "*.conf" 2&gt;/dev/null    # Throw away "Permission denied" noise</code></pre>
+    <p><strong>Exit codes:</strong> every command reports <code>0</code> for success or non-zero for failure (see it with <code>echo $?</code>). <code>a &amp;&amp; b</code> runs <code>b</code> only if <code>a</code> succeeded; <code>a || b</code> runs <code>b</code> only if <code>a</code> failed.</p>
+    <p><strong>Quotes &amp; spaces:</strong> <code>rm My Notes.txt</code> tries to delete <em>two</em> files. Use <code>rm "My Notes.txt"</code>. Double quotes fill in variables (<code>"Hi $USER"</code> → <code>Hi alex</code>); single quotes keep text literal (<code>'Hi $USER'</code>).</p>
+    <pre><code>less /var/log/syslog   # Scroll a big file (/ to search, q to quit)
+head -n 20 data.csv    # First 20 lines
+tail -f app.log        # FOLLOW a log live as lines are written (Ctrl+C to stop)</code></pre>
+    <div class="callout note">
+      <strong class="label">Try It Yourself (2 mins)</strong>
+      <pre><code>ls /nope; echo "exit code: $?"          # Non-zero: it failed
+ls /tmp &gt; /dev/null &amp;&amp; echo "worked!"   # &amp;&amp; only fires on success</code></pre>
+    </div>
 
     <h2>14. Process Management (<code>ps</code>, <code>htop</code>, <code>kill</code>)</h2>
-    <pre><code>ps aux | grep python     # Find running Python processes and their PIDs
+    <pre><code>pgrep -a python          # Find running Python processes and their PIDs
 htop                     # Live interactive CPU/RAM/process dashboard
 kill 12345               # Ask PID 12345 to stop (kill -9 to force-kill)</code></pre>
+    <p><code>Ctrl+C</code> stops the foreground program; <code>Ctrl+Z</code> pauses it (<code>bg</code> / <code>fg</code> to resume).
+    <strong>Speed tricks:</strong> <code>Tab</code> autocompletes (use it constantly!), <code>Ctrl+R</code> searches history, <code>Ctrl+A</code>/<code>Ctrl+E</code> jump to line start/end, <code>sudo !!</code> re-runs your last command with <code>sudo</code>, and <code>which python3</code> shows which program actually runs.</p>
 
     <h2>15. Environment Variables &amp; Your <code>PATH</code></h2>
     <p><code>$PATH</code> tells Linux where to look for commands. Save permanent variables and shortcuts (<code>alias gs="git status"</code>) in <code>~/.bashrc</code>.</p>
@@ -660,6 +719,12 @@ source ~/.bashrc</code></pre>
     <h2>17. SSH Keys &amp; <code>~/.ssh/config</code></h2>
     <pre><code>ssh-keygen -t ed25519 -C "alex@example.com"   # Generate a keypair
 ssh-copy-id alex@192.168.1.50                 # Install public key on server</code></pre>
+    <p>Add a shortcut to <code>~/.ssh/config</code> so <code>ssh prod</code> replaces <code>ssh alex@192.168.1.50 -p 2222</code>:</p>
+    <pre><code>Host prod
+    HostName 192.168.1.50
+    User alex
+    Port 2222</code></pre>
+    <p><strong>Lock the front door:</strong> once key login works, set <code>PasswordAuthentication no</code> in the server's <code>/etc/ssh/sshd_config</code> and run <code>sudo systemctl restart ssh</code> (<code>sshd</code> on Fedora/RHEL). Keep your current session open and test a new login before logging out!</p>
 
     <h2>18. Services &amp; <code>systemd</code> (<code>systemctl</code>, <code>journalctl</code>)</h2>
     <pre><code>sudo systemctl status nginx        # Check service status (start / stop / restart)
@@ -671,6 +736,7 @@ journalctl -u nginx -n 50          # View last 50 log lines for nginx</code></pr
 set -euo pipefail
 echo "Backing up project..."
 cp -r ~/project /tmp/project-backup-$(date +%F)</code></pre>
+    <p><strong>Install <code>shellcheck</code> on Day 1:</strong> a free spell-checker for Bash scripts (<code>shellcheck backup.sh</code>) that catches missing quotes and subtle bugs before they bite.</p>
 
     <h2>20. Compression &amp; Archives (<code>tar</code>, <code>zip</code>)</h2>
     <pre><code>tar -czvf archive.tar.gz my_folder/   # Create .tar.gz archive
@@ -694,14 +760,21 @@ tmux attach -t work  # Reconnect right where you left off</code></pre>
     <h2>24. Ports &amp; Basic Firewalls (<code>ss</code>, <code>ufw</code>)</h2>
     <pre><code>sudo ss -tulpn              # See which process is listening on which port
 sudo ufw allow OpenSSH      # Allow SSH BEFORE enabling firewall!
+sudo ufw allow 80,443/tcp   # Allow HTTP/HTTPS
 sudo ufw enable             # Turn on firewall (Ubuntu/Debian)</code></pre>
+    <p>Fedora/RHEL use <strong><code>firewalld</code></strong> (<code>sudo firewall-cmd --add-service=http --permanent</code>). <strong>Gotcha:</strong> ports published with <code>docker run -p</code> <em>bypass <code>ufw</code> entirely</em>—publish to <code>127.0.0.1:5432:5432</code> when only your machine needs access.</p>
 
     <h2>25. Scheduled Tasks (<code>cron</code>)</h2>
     <p>Run <code>crontab -e</code> to schedule recurring jobs (<code>min hour day month weekday</code>):</p>
     <pre><code>0 2 * * * /home/alex/scripts/backup.sh &gt;&gt; /home/alex/backup.log 2&gt;&amp;1</code></pre>
+    <p><strong>Gotcha:</strong> cron runs with a bare-bones environment (tiny <code>PATH</code>, no <code>~/.bashrc</code>)—use full paths and always log output. (<em>systemd timers</em> are the modern alternative.)</p>
 
     <h2>26. Symbolic Links (<code>ln -s</code>)</h2>
-    <pre><code>ln -s /path/to/real/file shortcut_name   # Create a lightweight pointer/shortcut</code></pre>
+    <pre><code># Create a lightweight pointer/shortcut
+ln -s /path/to/real/file shortcut_name
+
+# Re-point an existing link (instant deploy swap)
+ln -sfn /var/www/release-v2 /var/www/current</code></pre>
 
     <h2>27. Reading Built-in Docs (<code>--help</code>, <code>man</code>, <code>tldr</code>)</h2>
     <pre><code>grep --help   # Quick flag summary
@@ -714,12 +787,17 @@ tldr tar      # Example-only cheat sheet (install separately)</code></pre>
     <p>
       <strong>Ollama</strong> lets you download and run open-weight LLMs (Llama, Qwen, Mistral, DeepSeek, Gemma) directly on your own Linux machine—one command, zero API bills, and complete privacy.
     </p>
-    <pre><code># Install Ollama on Linux
+    <pre><code># Install Ollama on Linux (official script)
 curl -fsSL https://ollama.com/install.sh | sh
 
-ollama run qwen2.5-coder:7b   # Download and chat with a model
+ollama run qwen3:8b           # Download and chat with a model
 ollama list                   # See downloaded models
 ollama ps                     # Check RAM/VRAM &amp; GPU/CPU split</code></pre>
+    <div class="callout tip">
+      <strong class="label">Tip: About <code>curl ... | sh</code></strong>
+      Piping a script straight into your shell runs it sight unseen. Fine from a well-known <code>https</code> source like this—but the Pro Enough habit is to peek first (<code>curl -fsSL https://ollama.com/install.sh | less</code>), and prefer your package manager when it offers the app.
+      New models land every few months, so browse <code>ollama.com/library</code> to see what's current (look for <code>coder</code> models for programming).
+    </div>
 
     <h3>How to Scope Out the Best Models for Your Machine's Resources</h3>
     <p>Before pulling a model, spend 30 seconds checking your hardware:</p>
@@ -756,6 +834,10 @@ sudo usermod -aG wireshark $USER
 
 # Capture 100 packets on port 443 to a .pcap file
 sudo tcpdump -i any port 443 -c 100 -w capture.pcap</code></pre>
+    <div class="callout caution">
+      <strong class="label">Only Capture What You're Allowed To</strong>
+      Capture traffic only on networks and machines you own or have permission to monitor. Sniffing campus, office, or coffee-shop Wi-Fi can break school policy, your employment agreement, or the law.
+    </div>
 
     <h2>30. More Must-Have Add-Ins That Don't Usually Ship Built-In</h2>
     <table>
@@ -764,16 +846,19 @@ sudo tcpdump -i any port 443 -c 100 -w capture.pcap</code></pre>
       </thead>
       <tbody>
         <tr><td><code>ripgrep</code> (<code>rg</code>)</td><td>Modern <code>grep</code></td><td>10x faster, automatically skips <code>.git/</code> and <code>.gitignore</code> clutter.</td></tr>
-        <tr><td><code>fd</code></td><td>Modern <code>find</code></td><td>Clean, intuitive syntax (<code>fd "*.py"</code>) without memorizing flags.</td></tr>
-        <tr><td><code>fzf</code></td><td>Fuzzy finder</td><td>Fuzzy-search your command history (<code>Ctrl+R</code>) or project files instantly.</td></tr>
+        <tr><td><code>fd</code></td><td>Modern <code>find</code></td><td>Clean, intuitive syntax (<code>fd -e py</code>, <code>fd config</code>) without memorizing flags.</td></tr>
+        <tr><td><code>fzf</code></td><td>Fuzzy finder</td><td>With its shell integration on, fuzzy-search your command history (<code>Ctrl+R</code>) or project files instantly.</td></tr>
         <tr><td><code>bat</code></td><td>Modern <code>cat</code></td><td>Syntax highlighting, line numbers, and Git diff markers.</td></tr>
         <tr><td><code>btop</code></td><td>System monitor</td><td>Gorgeous live dashboard for CPU, RAM, disk, network, and GPU.</td></tr>
         <tr><td><code>jq</code></td><td>JSON processor</td><td>Slice, filter, and pretty-print JSON API responses in the CLI.</td></tr>
         <tr><td><code>gh</code> &amp; <code>lazygit</code></td><td>Git/GitHub CLI</td><td>Review PRs (<code>gh pr list</code>) or stage/commit visually inside the terminal.</td></tr>
         <tr><td><code>Tailscale</code></td><td>Zero-config Mesh VPN</td><td>Connects your laptops, Pis, and servers over private encrypted IPs—no port forwarding!</td></tr>
         <tr><td><code>uv</code> / <code>mise</code></td><td>Runtime managers</td><td>Fast, isolated Python/Node version management without breaking system tools.</td></tr>
+        <tr><td><code>shellcheck</code></td><td>Bash script linter</td><td>Catches quoting bugs and typos in scripts before they run.</td></tr>
+        <tr><td><code>ncdu</code></td><td>Disk-usage explorer</td><td>Interactive <code>du</code>: drill into folders to find what's eating your disk.</td></tr>
       </tbody>
     </table>
+    <p><em>Name gotcha:</em> on Debian/Ubuntu, <code>fd</code> and <code>bat</code> run as <code>fdfind</code> and <code>batcat</code>—add <code>alias fd=fdfind</code> and <code>alias bat=batcat</code> to <code>~/.bashrc</code>.</p>
 
     <h2>31. Text-Processing Superpowers: <code>grep</code>, <code>awk</code> (and <code>sed</code>)</h2>
     <p>
@@ -790,14 +875,14 @@ awk -F',' '{print $1 " -&gt; " $3}' users.csv      # Parse CSV with comma delimi
 awk '$3 &gt; 500 {print $1, $3 "ms"}' latency.log  # Filter rows where col 3 &gt; 500
 awk '{sum += $2} END {print "Total:", sum}' sales.txt
 
-# Chain them together: top 10 URLs returning HTTP 500
-grep " 500 " /var/log/nginx/access.log | awk '{print $7}' \
+# Chain them together: top 10 URLs ($7) returning HTTP 500 (status is $9)
+awk '$9 == 500 {print $7}' /var/log/nginx/access.log \
   | sort | uniq -c | sort -nr | head -10</code></pre>
 
     <div class="callout note">
       <strong class="label">Try It Yourself (2 mins)</strong>
-      Print just the file size (<code>$5</code>) and filename (<code>$9</code>) from <code>ls -l</code>:
-      <pre><code>ls -l | awk '{print $5, $9}'</code></pre>
+      Print each drive's mount point (<code>$6</code>) and how full it is (<code>$5</code>) from <code>df -h</code>:
+      <pre><code>df -h | awk 'NR &gt; 1 {print $6, $5}'    # NR &gt; 1 skips the header row</code></pre>
     </div>
 
     <h2>32. Modern Text Editors vs. Word Processors (and Linux Office Tools)</h2>
@@ -814,7 +899,7 @@ grep " 500 " /var/log/nginx/access.log | awk '{print $7}' \
       </thead>
       <tbody>
         <tr><td><strong>LibreOffice</strong></td><td>Full office suite</td><td>Free, open-source, offline, and pre-installed on most desktop distros (Writer, Calc, Impress).</td></tr>
-        <tr><td><strong>WordCraft</strong></td><td>Modern MS Word alternative</td><td>Open-source word processor written in <strong>pure Rust</strong> with a familiar ribbon UI, native <code>.docx</code> support, track changes, academic citations (APA/MLA/IEEE), offline privacy, and CLI (<code>wordcraft.cli</code>) + MCP automation. Available via Flatpak, Snap, AppImage, <code>.deb</code>, and <code>.rpm</code>.</td></tr>
+        <tr><td><strong>WordCraft</strong></td><td>Modern MS Word alternative</td><td>Open-source word processor written in <strong>pure Rust</strong> with a familiar ribbon UI, native <code>.docx</code> support, track changes, academic citations (APA/MLA/IEEE), offline privacy, and CLI + MCP automation. Download from its GitHub releases as a <code>.flatpak</code> bundle, AppImage, <code>.deb</code>, or <code>.rpm</code>.</td></tr>
         <tr><td><strong>ONLYOFFICE</strong></td><td>MS Office layout fidelity</td><td>Free open-source suite with strong <code>.docx</code>, <code>.xlsx</code>, and <code>.pptx</code> compatibility.</td></tr>
         <tr><td><strong>Google Docs / Office 365</strong></td><td>Group projects</td><td>Runs right in Firefox or Chrome on Linux—zero install needed.</td></tr>
         <tr><td><strong>LaTeX / Typst</strong></td><td>Lab reports, theses &amp; resumes</td><td>Plain text compiled into publication-grade PDFs (Typst is the fast, modern Rust alternative to LaTeX).</td></tr>
@@ -830,7 +915,7 @@ grep " 500 " /var/log/nginx/access.log | awk '{print $7}' \
       </thead>
       <tbody>
         <tr><td><strong>Distro Package Manager</strong></td><td>Official curated packages (<code>apt</code>, <code>dnf</code>, <code>pacman</code>)</td><td><strong>Always check here first</strong> for CLI tools, libraries, and core apps.</td></tr>
-        <tr><td><strong>Flatpak</strong> (Flathub)</td><td>Universal sandboxed desktop apps</td><td><strong>Best default for GUI apps</strong> (Discord, Spotify, OBS, WordCraft) across distros.</td></tr>
+        <tr><td><strong>Flatpak</strong> (Flathub)</td><td>Universal sandboxed desktop apps</td><td><strong>Best default for GUI apps</strong> (Discord, Spotify, OBS) across distros.</td></tr>
         <tr><td><strong><code>.deb</code> / <code>.rpm</code></strong></td><td>Native installer files</td><td><code>.deb</code> for Ubuntu/Debian/Mint; <code>.rpm</code> for Fedora/RHEL.</td></tr>
         <tr><td><strong>AppImage</strong></td><td>Portable single-file app</td><td>Download, run <code>chmod +x App.AppImage</code>, and launch—no install step!</td></tr>
         <tr><td><strong>Snap</strong></td><td>Canonical's universal format</td><td>Built into Ubuntu; auto-updates in the background.</td></tr>
@@ -854,13 +939,20 @@ grep " 500 " /var/log/nginx/access.log | awk '{print $7}' \
     <h2>35. Hardware Reality Check: NVIDIA, Wi-Fi &amp; Dual-Booting</h2>
     <ul>
       <li><strong>GPUs:</strong> AMD and Intel drivers are open-source and baked into the kernel. <strong>NVIDIA</strong> works great too (especially for local AI/Ollama)—just install the proprietary driver via your distro's Driver Manager or package manager (not random <code>.run</code> scripts).</li>
-      <li><strong>Secure Boot:</strong> Occasionally blocks unsigned kernel modules (VirtualBox, NVIDIA). Most major distros handle it automatically, or you can toggle it in BIOS/UEFI.</li>
+      <li><strong>Secure Boot:</strong> Occasionally blocks unsigned kernel modules (VirtualBox, NVIDIA). Most major distros handle it automatically. If a driver won't load, the clean fix is <strong>enrolling its key</strong> on the blue "MOK Management" screen at reboot; turning Secure Boot off is the fallback.</li>
       <li><strong>Dual-Booting with Windows:</strong> Works great (especially on separate SSDs). If a Windows update ever resets your boot order past <strong>GRUB</strong>, don't panic—your Linux partition is fine; just put Linux back at the top in your motherboard's boot menu (<code>F12</code>/<code>F2</code>).</li>
     </ul>
+    <div class="callout caution">
+      <strong class="label">Before You Dual-Boot: Save Your BitLocker Recovery Key</strong>
+      Most modern Windows laptops encrypt the drive with BitLocker. Resizing partitions or changing Secure Boot can make Windows demand a 48-digit recovery key on next boot. Grab it first from <code>aka.ms/myrecoverykey</code> (or <em>Manage BitLocker → Back up your recovery key</em>) and store it somewhere other than that laptop.
+    </div>
 
     <h2>36. System Snapshots &amp; Backups (<code>Timeshift</code> / <code>Btrfs</code>)</h2>
     <p>
-      <strong>Timeshift</strong> is Linux's Time Machine / System Restore: schedule automatic snapshots of your OS files (instantaneous on <strong>Btrfs</strong>) so a bad driver or risky tweak becomes a 60-second rollback.
+      Here's a promise: at some point, you <em>will</em> break your Linux box (everyone does).
+      <strong>Timeshift</strong> is Linux's Time Machine / System Restore: schedule automatic snapshots of your OS files so a bad driver or risky tweak becomes a 60-second rollback.
+      On a normal <strong>ext4</strong> install (Ubuntu/Mint default) it copies changed files with <code>rsync</code>; on Ubuntu/Mint installed on <strong>Btrfs</strong> it takes instant snapshots.
+      On <strong>Fedora</strong>, use <strong>Snapper</strong> instead (<code>sudo dnf install snapper</code>).
       <em>Remember:</em> Timeshift protects the <strong>OS</strong>—still back up your personal files in <code>/home</code> via Git and an external drive or encrypted cloud backup.
     </p>
 
@@ -874,6 +966,8 @@ git config --global init.defaultBranch main
 
 ssh-keygen -t ed25519 -C "you@example.com"
 cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</code></pre>
+    <p><em>Fedora:</em> use <code>sudo dnf upgrade -y</code> and <code>sudo dnf install -y git curl gcc make htop ripgrep jq</code>. <em>Shortcut:</em> <code>gh auth login</code> can create and upload your SSH key for you.</p>
+    <p><strong>On Windows with WSL2?</strong> Keep code inside Linux (<code>~/projects</code>), not under <code>/mnt/c</code>—crossing into the Windows drive is many times slower. <code>explorer.exe .</code> opens the current folder in File Explorer, <code>code .</code> opens it in VS Code, and your Linux files appear at <code>\\wsl$</code>.</p>
 
     <h2>38. The 5-Step "Something Broke—Now What?" Playbook</h2>
     <ol>
@@ -881,8 +975,12 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
       <li><strong>Check typos &amp; permissions:</strong> right folder (<code>pwd</code>), executable bit (<code>ls -la</code>, <code>chmod +x</code>), or missing <code>sudo</code>?</li>
       <li><strong>Check the logs:</strong> <code>journalctl -u &lt;service&gt; -n 50</code> or <code>/var/log/</code>.</li>
       <li><strong>Check resources &amp; ports:</strong> disk full (<code>df -h</code>), out of RAM (<code>free -h</code>), or port already taken (<code>sudo ss -tulpn</code>)?</li>
-      <li><strong>Search the Arch Wiki</strong> (<code>wiki.archlinux.org</code>)—even if you're on Ubuntu or Fedora, it's the best Linux troubleshooting resource on Earth.</li>
+      <li><strong>Search the Arch Wiki</strong> (<code>wiki.archlinux.org</code>)—even if you're on Ubuntu or Fedora, it's the best Linux troubleshooting resource on Earth. Pasting the exact error into a search engine or AI assistant works great too.</li>
     </ol>
+    <div class="callout caution">
+      <strong class="label">Golden Rule: Never Run a Command You Can't Explain</strong>
+      If a fix from the internet or an AI includes <code>sudo</code>, <code>rm -rf</code>, <code>chmod 777</code>, or <code>curl ... | sh</code>, paste it into <code>explainshell.com</code> (or ask "what does each part do?") first. AI assistants are fantastic Linux tutors, but they can be confidently wrong—and <code>sudo</code> won't double-check for you.
+    </div>
 
     <section class="cheat-sheet">
       <div class="part-header">Appendix A: The "Pro Enough" 1-Page CLI Cheat Sheet</div>
@@ -899,10 +997,16 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
           <tr><td>Delete (careful!)</td><td><code>rm file</code> / <code>rm -rf dir/</code></td><td><strong>No Trash Can!</strong> Double-check first</td></tr>
           <tr><td>Find files</td><td><code>find . -name "*.py"</code></td><td>Recursive filename search</td></tr>
           <tr><td>Search inside files</td><td><code>grep -rn "text" .</code></td><td>Recursive text search + line numbers</td></tr>
+          <tr><td>Read / follow a log</td><td><code>less file</code> / <code>tail -f app.log</code></td><td><code>q</code> quits less; <code>Ctrl+C</code> stops tail</td></tr>
+          <tr><td>Run if it worked</td><td><code>cmd1 &amp;&amp; cmd2</code></td><td><code>cmd2</code> only runs if <code>cmd1</code> succeeded</td></tr>
+          <tr><td>Output + errors to file</td><td><code>cmd &gt; out.log 2&gt;&amp;1</code></td><td><code>2&gt;/dev/null</code> hides errors</td></tr>
+          <tr><td>Search history</td><td><code>Ctrl+R</code></td><td>Type any part of a past command</td></tr>
           <tr><td>Slice columns / math</td><td><code>awk '{print $1, $3}' file</code></td><td>Extract columns (<code>-F','</code> for CSVs)</td></tr>
           <tr><td>Local AI / check GPU</td><td><code>ollama run &lt;model&gt;</code> / <code>ollama ps</code></td><td>Run local LLM &amp; check GPU/CPU split</td></tr>
           <tr><td>Run as admin</td><td><code>sudo &lt;command&gt;</code></td><td>Borrows <code>root</code> for one command</td></tr>
           <tr><td>Make executable</td><td><code>chmod +x script.sh</code></td><td>Fixes "Permission denied"</td></tr>
+          <tr><td>Exact permissions</td><td><code>chmod 644 file</code> / <code>chmod 600 key</code></td><td>r=4, w=2, x=1 per digit</td></tr>
+          <tr><td>Find processes</td><td><code>pgrep -a &lt;name&gt;</code></td><td>PIDs + full command lines</td></tr>
           <tr><td>Check IP &amp; routes</td><td><code>ip a</code> / <code>ip route</code></td><td>Modern replacement for <code>ifconfig</code></td></tr>
           <tr><td>Check / set hostname</td><td><code>hostname</code> / <code>sudo hostnamectl set-hostname &lt;name&gt;</code></td><td>Machine name</td></tr>
           <tr><td>Remote terminal</td><td><code>ssh user@host</code></td><td>Encrypted remote login</td></tr>
@@ -943,7 +1047,7 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dt>Bottles</dt>
         <dd>A friendly Linux GUI app built on Wine that lets you install and run Windows software inside clean, isolated sandboxes.</dd>
         <dt>Btrfs (B-Tree Filesystem)</dt>
-        <dd>A modern Linux filesystem (default on Fedora and popular on Mint/Arch) with built-in instant snapshots and rollback support.</dd>
+        <dd>A modern Linux filesystem (default on Fedora and openSUSE, and an install-time option on most other distros) with built-in instant snapshots and rollback support.</dd>
       </dl>
 
       <div class="glossary-letter">C</div>
@@ -1000,6 +1104,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>Scrambling data mathematically so that only authorized parties with the right key can read it—what keeps SSH and HTTPS safe on public Wi-Fi.</dd>
         <dt>Environment Variable</dt>
         <dd>A named key-value pair (like <code>PATH</code> or <code>HOME</code>) stored in your shell session that programs read to learn about their surroundings or configuration.</dd>
+        <dt>Exit Code</dt>
+        <dd>The number every command reports when it finishes: <code>0</code> means success, anything else means failure. See the last one with <code>echo $?</code>; <code>&amp;&amp;</code> and <code>||</code> act on it.</dd>
       </dl>
 
       <div class="glossary-letter">F</div>
@@ -1041,15 +1147,15 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dt>HTTP / HTTPS</dt>
         <dd>The protocols web browsers and REST APIs use to communicate. HTTPS adds TLS encryption so traffic can't be eavesdropped on.</dd>
         <dt>Hypervisor</dt>
-        <dd>Software (like VirtualBox, VMware, UTM, or Linux KVM) that creates and runs Virtual Machines by emulating hardware.</dd>
+        <dd>Software (like VirtualBox, VMware, UTM, or Linux KVM) that creates and runs Virtual Machines by giving each one its own slice of virtualized hardware.</dd>
         <dt>Hyprland</dt>
         <dd>A modern, fast, eye-candy Wayland tiling window manager popular with keyboard-driven Linux developers (and the compositor used by Omarchy).</dd>
       </dl>
 
       <div class="glossary-letter">I</div>
       <dl>
-        <dt>IP Address (IPv4)</dt>
-        <dd>A numerical network address (four numbers like <code>192.168.1.42</code>) that identifies a device so other machines know where to send packets.</dd>
+        <dt>IP Address (IPv4 / IPv6)</dt>
+        <dd>A numerical network address that identifies a device so other machines know where to send packets. IPv4 is four numbers like <code>192.168.1.42</code>; IPv6 is the newer, much longer format like <code>2001:db8::42</code>.</dd>
         <dt>ISO Image (<code>.iso</code>)</dt>
         <dd>A single disk-image file containing an entire operating system installer, commonly flashed onto a USB stick to create a Live USB.</dd>
       </dl>
@@ -1064,6 +1170,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
       <dl>
         <dt>Kernel</dt>
         <dd>The core engine of an operating system. It talks directly to your hardware (CPU, RAM, disks, network card) and manages processes, memory, and security.</dd>
+        <dt>Kernel Module / KVM</dt>
+        <dd>A kernel module is driver code loaded into the running kernel (like the NVIDIA driver). <strong>KVM</strong> (<em>Kernel-based Virtual Machine</em>) is the module that turns Linux itself into a fast hypervisor.</dd>
         <dt>Kubernetes (K8s)</dt>
         <dd>An open-source container orchestrator that automatically deploys, scales, load-balances, and heals fleets of containers across clusters of servers.</dd>
       </dl>
@@ -1078,8 +1186,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>A bootable USB thumb drive containing a complete Linux OS you can run directly in RAM without installing anything or modifying your hard drive.</dd>
         <dt>LLM (Large Language Model)</dt>
         <dd>An AI model trained on massive amounts of text and code (such as Llama, Qwen, or DeepSeek) that can be run locally via tools like Ollama.</dd>
-        <dt>Localhost (<code>127.0.0.1</code>)</dt>
-        <dd>A special loopback address that always points back to the exact machine you're currently sitting on.</dd>
+        <dt>Localhost (<code>127.0.0.1</code> / <code>::1</code>) vs. <code>0.0.0.0</code></dt>
+        <dd><code>localhost</code> is a special loopback address that always points back to the exact machine you're sitting on. A server listening on <code>0.0.0.0</code> instead accepts connections on <em>every</em> network interface, so other machines can reach it too.</dd>
       </dl>
 
       <div class="glossary-letter">M</div>
@@ -1134,8 +1242,10 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>Unencrypted, human-readable text. Great for config files; dangerous for passwords sent over a network.</dd>
         <dt>Port</dt>
         <dd>A numbered "door" (0–65535) on an IP address that routes network traffic to a specific program (for example, port <code>22</code> for SSH, <code>80</code> for HTTP, <code>443</code> for HTTPS).</dd>
+        <dt>Port Forwarding</dt>
+        <dd>A router rule that sends traffic arriving on one of its public ports to a specific machine on your private network, so outsiders can reach it.</dd>
         <dt>Private IP vs. Public IP</dt>
-        <dd>Private IPs (<code>192.168.x.x</code>, <code>10.x.x.x</code>) only work inside a local network (home/campus/office); Public IPs are globally routable on the open internet.</dd>
+        <dd>Private IPs (<code>192.168.x.x</code>, <code>10.x.x.x</code>, <code>172.16–31.x.x</code>) only work inside a local network (home/campus/office); Public IPs are globally routable on the open internet.</dd>
         <dt>Process</dt>
         <dd>A running instance of a program in memory.</dd>
         <dt>Proprietary Driver</dt>
@@ -1188,8 +1298,14 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>The command-interpreter program (like Bash, Zsh, or Fish) running inside your terminal that parses what you type and talks to the OS.</dd>
         <dt>Shell Script (<code>.sh</code>) &amp; Shebang (<code>#!/usr/bin/env bash</code>)</dt>
         <dd>A text file containing a series of shell commands to run as a program. The first line (<code>#!...</code>, called a <em>shebang</em>) tells Linux which interpreter should run the file.</dd>
+        <dt>ShellCheck</dt>
+        <dd>A free linter that scans Bash scripts for bugs, missing quotes, and risky patterns before you run them.</dd>
+        <dt>Signal (<code>SIGTERM</code>, <code>SIGKILL</code>)</dt>
+        <dd>A message the kernel delivers to a process. <code>kill</code> sends <code>SIGTERM</code> ("please shut down cleanly"); <code>kill -9</code> sends <code>SIGKILL</code> ("stop right now," no cleanup); <code>Ctrl+C</code> sends <code>SIGINT</code>.</dd>
         <dt>Snap</dt>
         <dd>Canonical's sandboxed, auto-updating universal app package format built into Ubuntu.</dd>
+        <dt>Snapper</dt>
+        <dd>A Btrfs snapshot tool for rolling back system changes—built into openSUSE and the usual pick on Fedora (fills the same role as Timeshift).</dd>
         <dt>SSH (Secure Shell)</dt>
         <dd>The standard encrypted protocol for logging into remote Linux terminals and transferring files securely over a network.</dd>
         <dt>SSH Keypair (Public &amp; Private Key)</dt>
@@ -1216,6 +1332,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>A folder or set of files bundled together with <code>tar</code> and compressed with <code>gzip</code>—Linux's go-to archive format.</dd>
         <dt>TCP / UDP</dt>
         <dd>The two main transport protocols on IP networks. <strong>TCP</strong> guarantees ordered, reliable delivery (used by web pages and SSH); <strong>UDP</strong> prioritizes low-latency speed (used by DNS, video calls, and gaming).</dd>
+        <dt>TLS (Transport Layer Security)</dt>
+        <dd>The encryption layer that puts the "S" in HTTPS, keeping web traffic private and tamper-proof in transit.</dd>
         <dt>Telnet</dt>
         <dd>An ancient, unencrypted remote-terminal protocol—obsolete for logins because it sends passwords in plain text (replaced by SSH).</dd>
         <dt>Terminal / Terminal Emulator</dt>
@@ -1235,7 +1353,7 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dt>UID (User ID)</dt>
         <dd>The internal number Linux uses to identify a user account (<code>root</code> is always UID <code>0</code>; normal users typically start at <code>1000</code>).</dd>
         <dt>Unix</dt>
-        <dd>The influential 1970s operating system created at AT&amp;T Bell Labs whose design and philosophy inspired both Linux and macOS.</dd>
+        <dd>The influential 1970s operating system created at AT&amp;T Bell Labs. Linux is a Unix-<em>like</em> rewrite inspired by it, while macOS descends from Unix through BSD and is officially certified as a Unix.</dd>
         <dt>UTF-8</dt>
         <dd>The universal character encoding for plain text files across Linux and the web, supporting every modern alphabet and emoji cleanly.</dd>
       </dl>
@@ -1254,10 +1372,14 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
 
       <div class="glossary-letter">W</div>
       <dl>
+        <dt>Wayland / X11</dt>
+        <dd>The two display systems that draw windows on a Linux desktop. X11 is the 1980s veteran; Wayland is its modern, more secure replacement and the default on most current distros (Hyprland is Wayland-only).</dd>
         <dt>Wildcard (<code>*</code>)</dt>
         <dd>A special pattern character in the shell that matches zero or more characters—for example, <code>*.py</code> matches every Python file in a folder.</dd>
         <dt>Wine</dt>
         <dd>A compatibility layer ("Wine Is Not an Emulator") that translates Windows API calls into native Linux calls so Windows apps and games can run without a full Windows VM.</dd>
+        <dt>WireGuard</dt>
+        <dd>A fast, modern, minimal VPN protocol built into the Linux kernel (and the engine underneath Tailscale).</dd>
         <dt>Wireshark</dt>
         <dd>The industry-standard graphical network packet analyzer for inspecting live network traffic and <code>.pcap</code> captures.</dd>
         <dt>WordCraft</dt>
@@ -1281,7 +1403,7 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
 
       <h2>Traditional Media &amp; Books</h2>
       <ul>
-        <li><strong>O'Reilly Media (<code>oreilly.com</code>):</strong> The iconic animal-cover tech books. Standouts include <em>Linux Pocket Guide</em> (Daniel Barrett), <em>Learning the bash Shell</em>, and <em>Mastering Regular Expressions</em>.</li>
+        <li><strong>O'Reilly Media (<code>oreilly.com</code>):</strong> The iconic animal-cover tech books. Standouts include <em>Linux Pocket Guide</em> (Daniel Barrett), <em>Efficient Linux at the Command Line</em> (also Barrett—the perfect next step after this guide), and <em>Mastering Regular Expressions</em>.</li>
         <li><strong><em>The Linux Command Line</em> (William Shotts, No Starch Press):</strong> Arguably the friendliest deep-dive into the shell—and legally free online at <code>linuxcommand.org</code>.</li>
         <li><strong><em>How Linux Works</em> (Brian Ward, No Starch Press):</strong> The best bridge from running commands to truly understanding how the kernel, booting, and networking work under the hood.</li>
         <li><strong><em>UNIX and Linux System Administration Handbook</em> (Nemeth et al.):</strong> The classic "purple book" for anyone heading toward DevOps, SRE, or infrastructure engineering.</li>
@@ -1289,7 +1411,7 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
 
       <h2>Online Tech &amp; Linux News Sites</h2>
       <ul>
-        <li><strong>Hacker News (<code>news.ycombinator.com</code>):</strong> The daily front page of software engineering—great for spotting new open-source tools (like Omarchy, WordCraft, or Ollama) and reading candid engineer debates.</li>
+        <li><strong>Hacker News (<code>news.ycombinator.com</code>):</strong> The daily front page of software engineering—great for spotting new open-source tools (like Omarchy or Ollama) and reading candid engineer debates.</li>
         <li><strong>Techmeme (<code>techmeme.com</code>):</strong> The fastest 60-second pulse check on the tech industry, AI, cloud, and major platform news without fluff.</li>
         <li><strong>LWN.net (<code>lwn.net</code>):</strong> Deep, serious journalism covering the Linux kernel, distributions, and open-source governance.</li>
         <li><strong>Phoronix (<code>phoronix.com</code>):</strong> The go-to site for Linux kernel releases, AMD/NVIDIA GPU benchmarks, and hardware support news.</li>
@@ -1311,9 +1433,11 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
 
       <h2>Interactive Practice &amp; Reference Sites</h2>
       <ul>
+        <li><strong>The Missing Semester of Your CS Education (<code>missing.csail.mit.edu</code>):</strong> MIT's free lectures on the skills classes skip—shell, scripting, Vim, Git, and debugging. Tailor-made for students.</li>
         <li><strong>The Arch Wiki (<code>wiki.archlinux.org</code>):</strong> The best Linux documentation on Earth—useful even if you run Ubuntu or Fedora.</li>
         <li><strong>OverTheWire: Bandit (<code>overthewire.org/wargames/bandit/</code>):</strong> A free, gamified SSH puzzle wargame that teaches real CLI skills level by level.</li>
         <li><strong><code>explainshell.com</code>:</strong> Paste any scary Linux command and it visually breaks down every single flag and pipe.</li>
+        <li><strong>ShellCheck (<code>shellcheck.net</code>):</strong> Paste in a Bash script and get instant, friendly warnings about bugs and bad habits.</li>
         <li><strong>Linux Journey (<code>linuxjourney.com</code>):</strong> Bite-sized, interactive lessons covering everything from basic commands to networking and processes.</li>
       </ul>
 

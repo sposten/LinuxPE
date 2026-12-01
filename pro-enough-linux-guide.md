@@ -6,6 +6,8 @@ Good news: you don't need to compile your own kernel or memorize 400 manual page
 
 Let's get you there.
 
+*Last updated: December 2026. Linux moves fast—tool versions and model names especially—so double-check anything that looks dated.*
+
 ---
 
 ## Part 1: The Foundations
@@ -98,7 +100,7 @@ Let's talk about permissions early, because you'll hit this on Day 1.
 #### Regular Users vs. `root`
 Linux is designed from the ground up as a multi-user system.
 - **Your normal user account** (e.g., `alex`) owns its own home folder and can run apps, write code, and break its own files—but it **cannot** accidentally delete the operating system or mess with other users' files.
-- **`root` (the superuser)** is the all-powerful administrator account (User ID `0`). `root` has zero guardrails. If `root` tells Linux to delete the entire hard drive, Linux salutes and does it without asking *"Are you sure?"*
+- **`root` (the superuser)** is the all-powerful administrator account (User ID `0`). `root` has almost zero guardrails. If `root` tells Linux to delete every file on the system, Linux salutes and does it without asking *"Are you sure?"*
 
 #### Meet `sudo` ("Superuser Do")
 Because logging in as `root` all the time is like juggling chainsaws, modern Linux distros keep you in your regular user account and let you borrow admin powers **for one command at a time** by putting `sudo` in front:
@@ -156,10 +158,10 @@ flowchart TD
 
 #### The Only Directories You Need to Know Right Now
 - **`/home/<username>` (shortcut: `~`)** — Your personal turf. Code projects, downloads, personal configs. You spend 90% of your life here.
-- **`/etc`** — System-wide configuration files (think *"Editable Text Configs"*). Network settings, user lists, and server configs live here.
-- **`/bin` & `/usr/bin`** — Where everyday commands (`ls`, `cp`, `python3`, `git`) live.
+- **`/etc`** — System-wide configuration files. The name originally meant *"et cetera"* (the leftovers folder), but *"Editable Text Configs"* is a handy way to remember it. Network settings, user lists, and server configs live here.
+- **`/bin` & `/usr/bin`** — Where everyday commands (`ls`, `cp`, `python3`, `git`) live. (On most modern distros, `/bin` is just a shortcut to `/usr/bin`, so they're really the same place.)
 - **`/var`** — "Variable" files that grow and change over time. Most importantly: **`/var/log`** is where system and app logs live when you're debugging why something crashed.
-- **`/tmp`** — Temporary scratchpad. Anyone can write here, and it gets wiped on reboot.
+- **`/tmp`** — Temporary scratchpad. Anyone can write here, and on most distros it gets wiped on reboot.
 - **`/dev`** — Hardware represented as files (e.g., `/dev/sda` or `/dev/nvme0n1` for your disk, `/dev/null` for the famous digital black hole).
 - **`/opt`** — Optional third-party software packages installed outside the standard package manager.
 - **`/media` & `/mnt`** — Where plugged-in USB drives and mounted network shares appear.
@@ -216,7 +218,7 @@ rm -rf build/           # Force-delete (-f) recursively with NO confirmation pro
 ```
 
 > [!CAUTION]
-> **There is no Recycle Bin or Trash Can in the CLI.** When you `rm` something, it is gone. Before running `rm -rf`, double-check your path (and never run `sudo rm -rf /` or anything with a stray space like `rm -rf / tmp`). When in doubt, run `ls` on the path first, or add `-i` (`rm -ri`) to ask for confirmation.
+> **There is no Recycle Bin or Trash Can in the CLI.** When you `rm` something, it is gone. Modern `rm` refuses a bare `rm -rf /`, but it will *not* save you from a stray space: `rm -rf ~ /Downloads` (instead of `~/Downloads`) deletes your **entire home folder**, then complains that `/Downloads` doesn't exist. Before running `rm -rf`, double-check your path. When in doubt, run `ls` on the exact same path first, or add `-i` (`rm -ri`) to ask for confirmation.
 
 > [!NOTE]
 > **Try It Yourself (3 mins):** Create a safe sandbox in `/tmp`, practice creating, searching, and cleaning up:
@@ -237,11 +239,15 @@ As an engineer, you'll constantly connect your laptop to a server, a Raspberry P
 #### IP Addresses: Your Machine's Street Address
 Every device on a network gets an **IP address**—a numerical label like `192.168.1.42` (IPv4) so data knows where to go.
 - **`127.0.0.1` (also called `localhost`)** always means **"this exact computer."** When you run a local web server during development, you're talking to `localhost`.
+- **IPv6** is the newer, much longer address format (like `2001:db8::42`). You'll see both side by side in `ip a`; IPv6's version of `localhost` is `::1`.
+
+> [!TIP]
+> **The #1 "it works on my laptop but nobody else can reach it" bug:** A server that listens on `127.0.0.1` only accepts connections from *the same machine*. To let other machines (or Docker port mappings) reach it, it has to listen on `0.0.0.0`, meaning "every network interface." Most dev servers have a flag for this, like `--host 0.0.0.0`.
 
 #### Private vs. Public IPs & NAT (How Your Router Works)
 There aren't enough IPv4 addresses for every phone, laptop, and smart toaster on Earth. So networks use **NAT (Network Address Translation)**:
 - Your ISP gives your home or dorm router **one Public IP** (visible to the internet).
-- Inside your Wi-Fi, your router hands out **Private IPs** (usually starting with `192.168.x.x` or `10.x.x.x`) to your laptop, phone, and Raspberry Pi.
+- Inside your Wi-Fi, your router hands out **Private IPs** (always in one of three reserved ranges: `192.168.x.x`, `10.x.x.x`, or `172.16.x.x`–`172.31.x.x`) to your laptop, phone, and Raspberry Pi.
 - **NAT** acts like an apartment building's front desk: when your laptop (`192.168.1.42`) requests a webpage, the router swaps in the building's public address, sends it out, and routes the reply back to your exact apartment.
 - **Why this matters to you:** Machines on the *same* local network can talk directly via their Private IPs. Machines *outside* your network can't reach your Private IP directly unless you set up port forwarding, a VPN (like Tailscale), or a tunnel.
 
@@ -281,6 +287,14 @@ sudo hostnamectl set-hostname dev-box      # Permanently rename your machine
 
 *(Bonus: On your own machine, you can edit `/etc/hosts` to map a friendly name like `myserver` to an IP like `192.168.1.50` so you don't have to memorize numbers.)*
 
+#### DNS: Turning Names into Numbers
+When you type `github.com`, **DNS** (the internet's phonebook) looks up its IP address first. When "the internet is down" but `ping 8.8.8.8` works, DNS is usually the culprit:
+
+```bash
+dig github.com +short          # Which IP does this name point to? (install dnsutils/bind-utils if missing)
+resolvectl status              # Which DNS servers is my machine using? (systemd distros)
+```
+
 ---
 
 ### 8. Moving Files Across Machines: From FTP to SSH (and Why)
@@ -310,6 +324,7 @@ The huge problem? **FTP and Telnet sent everything in plain text**—your userna
   ```bash
   rsync -avz ./project/ alex@192.168.1.50:/home/alex/project/
   ```
+  **Watch the trailing slash!** `./project/` copies the folder's *contents*, while `./project` (no slash) copies the folder itself, so you'd end up with `project/project/`. Add `--dry-run` to preview what will happen first.
 
 ---
 
@@ -326,7 +341,7 @@ People often mix up the **terminal** and the **shell**:
 
 #### Why Most People Use Bash
 **Bash** stands for **Bourne-Again SHell** (a cheeky pun on the original 1979 Unix *Bourne shell*, `sh`). It is the undisputed default shell of the Linux world—and for great reasons:
-1. **It is literally everywhere:** Every Linux server, Docker container (well, almost every—tiny Alpine images use `sh`/`ash`), Raspberry Pi, and GitHub Actions runner has Bash installed out of the box.
+1. **It is practically everywhere:** Virtually every Linux server, Raspberry Pi, and GitHub Actions runner has Bash installed out of the box. (The exception is containers: slim images like Alpine ship only the simpler `sh`, and "distroless" images have no shell at all.)
 2. **Every tutorial and script assumes it:** If you copy a setup command from documentation or Stack Overflow, there's a 95% chance it was written for Bash.
 3. **One language for interactive work *and* automation:** The exact commands you type at the prompt can be dropped into a `.sh` file with `#!/usr/bin/env bash` at the top to become a reusable script.
 4. **Decades of muscle memory:** Tab completion, command history (`Ctrl+R` to search past commands!), aliases, and job control all work reliably.
@@ -339,9 +354,10 @@ You'll definitely hear engineers mention two other popular shells:
 **The Pro Enough Rule:** Feel free to use Zsh or Fish on your personal laptop if you like the polish—**just learn Bash well enough to read and write scripts**, because Bash is the universal language of Linux servers.
 
 > [!NOTE]
-> **Try It Yourself (1 min):** See which shell you're running right now and which shells are installed on your machine:
+> **Try It Yourself (1 min):** See which shell you're running right now, your default login shell, and which shells are installed:
 > ```bash
-> echo $SHELL
+> ps -p $$          # The shell running right now ($$ = this shell's PID)
+> echo $SHELL       # Your default login shell
 > cat /etc/shells
 > ```
 
@@ -386,11 +402,11 @@ flowchart LR
 A **Virtual Machine** uses software (a **hypervisor** like VirtualBox, VMware, UTM, or Linux's KVM) to fake an entire computer inside your computer.
 - Each VM boots its **own complete operating system and its own kernel**. You can run Windows inside Linux, or Ubuntu inside macOS.
 - **Pros:** Strongest isolation; can run completely different OSes.
-- **Cons:** Heavy! Each VM eats gigabytes of RAM and disk space and takes 30–60 seconds to boot.
+- **Cons:** Heavy! Each VM eats gigabytes of RAM and disk space and takes anywhere from a few seconds to a minute to boot.
 
 #### 2. Containers (Docker / Podman) — *"Apartments in the Same Building"*
 A **Container** packages your app together with its exact dependencies (e.g., Python 3.12, specific libraries, config files) into one portable box—**but it does NOT boot a whole separate OS.** Instead, containers **share the host machine's Linux kernel** while using built-in Linux features (*namespaces* and *cgroups*) to stay neatly isolated from each other.
-- **Pros:** Tiny (megabytes instead of gigabytes), starts in **milliseconds**, and kills the *"but it works on my machine!"* excuse forever.
+- **Pros:** Tiny (megabytes instead of gigabytes), starts in **well under a second**, and kills the *"but it works on my machine!"* excuse forever.
 - **Cons:** Containers share the host kernel (so Linux containers run natively on Linux—on Windows/macOS, Docker actually spins up a tiny hidden Linux VM behind the scenes!).
 
 #### 3. Kubernetes ("K8s") — *"The Harbor Traffic Controller"*
@@ -402,9 +418,21 @@ That's what **Kubernetes** does. Kubernetes is a **container orchestrator**:
 
 | Technology | Analogy | Boots In | Best Used For |
 | :--- | :--- | :--- | :--- |
-| **VM** | Separate house with its own plumbing | ~30–60 sec | Running a different OS, strong security isolation, cloud base servers |
+| **VM** | Separate house with its own plumbing | Seconds to ~1 min | Running a different OS, strong security isolation, cloud base servers |
 | **Container** | Shipping container / apartment | < 1 sec | Packaging & shipping apps consistently from laptop to production |
 | **Kubernetes** | Automated port managing 1,000 containers | N/A (manages containers) | Running, scaling, and self-healing production container fleets |
+
+> [!NOTE]
+> **Try It Yourself (3 mins):** If you have Docker (or Podman: just swap the word `docker` for `podman`) installed, launch a throwaway Ubuntu container, poke around, and exit:
+> ```bash
+> docker run --rm -it ubuntu bash   # Download Ubuntu & open a shell inside it (--rm deletes it on exit)
+> cat /etc/os-release               # Inside: "I'm Ubuntu!" (even if your host is Fedora)
+> exit                              # Leave; the container is gone
+> docker ps -a                      # List containers (yours already cleaned itself up)
+> ```
+
+> [!WARNING]
+> **The `docker` group is root in disguise.** Docker's install guide suggests adding yourself to the `docker` group so you can skip `sudo`. That's fine on your own laptop, but anyone in that group can effectively become `root`, so don't hand it out on shared servers. (**Podman** runs containers "rootless" by default, which sidesteps this.)
 
 ---
 
@@ -415,11 +443,28 @@ Now that you've got the foundations, shells, and containers under your belt, her
 ### 11. File Permissions & Ownership (`chmod`, `chown`)
 Run `ls -l` and you'll see something like `-rwxr-xr-x alex devs script.sh`. That breaks into three groups: **Owner** (`rwx`), **Group** (`r-x`), and **Everyone Else** (`r-x`), where `r` = read, `w` = write, `x` = execute.
 
+#### Decoding the Magic Numbers (`755`, `644`, `600`)
+You'll constantly see permissions written as three digits, one each for Owner, Group, and Everyone Else. Each digit is just a sum: **`r` = 4, `w` = 2, `x` = 1.**
+
+| Number | Letters | Means | Typical Use |
+| :--- | :--- | :--- | :--- |
+| `755` | `rwxr-xr-x` | Owner does everything; others read & run | Scripts, program folders |
+| `644` | `rw-r--r--` | Owner edits; others read | Normal files |
+| `600` | `rw-------` | Owner only; nobody else sees it | SSH keys, secrets |
+
 ```bash
 chmod +x deploy.sh          # Make a script executable (fixes "Permission denied"!)
-chmod 600 ~/.ssh/id_ed25519 # Private: only owner can read/write (required for SSH keys)
+chmod 600 ~/.ssh/id_ed25519 # Private: only owner can read/write (SSH refuses keys others can read)
 sudo chown alex:alex app/   # Change owner and group of a file/folder
 ```
+
+> [!NOTE]
+> **Try It Yourself (1 min):**
+> ```bash
+> echo 'echo "I ran!"' > /tmp/hi.sh
+> /tmp/hi.sh                 # "Permission denied": not executable yet
+> chmod 755 /tmp/hi.sh && ls -l /tmp/hi.sh && /tmp/hi.sh
+> ```
 
 ### 12. Package Managers (`apt`, `dnf`, `pacman`, Flatpak)
 On Linux, you almost never download random `.exe` installers from websites. You install verified software from official repositories with one command:
@@ -436,25 +481,70 @@ sudo pacman -S git curl ripgrep
 ```
 *(For desktop GUI apps across any distro, **Flatpak** is the universal sandboxed app store.)*
 
-### 13. Pipes & Redirection (`|`, `>`, `>>`)
-Every Linux command has three streams: **stdin** (input), **stdout** (normal output), and **stderr** (errors). You can redirect them or chain commands together:
+### 13. Pipes, Redirection & Chaining (`|`, `>`, `2>&1`, `&&`)
+Every Linux command has three streams: **stdin** (input, stream 0), **stdout** (normal output, stream 1), and **stderr** (errors, stream 2). You can redirect them or chain commands together:
 
 ```bash
 ls -la > files.txt                 # Write output to a file (overwrites!)
 echo "new line" >> notes.txt       # Append output to the end of a file
 cat server.log | grep ERROR | wc -l # Pipe: count how many lines contain "ERROR"
+
+./build.sh > build.log 2>&1        # Send output AND errors (2) to the same place as stdout (&1)
+find / -name "*.conf" 2>/dev/null  # Throw away the "Permission denied" noise into the black hole
 ```
+
+#### Exit Codes, `&&` and `||`
+Every command quietly reports back a number when it finishes: **`0` means success**, anything else means something failed. Check the last one with `echo $?`. The shell lets you chain on that result:
+
+```bash
+sudo apt update && sudo apt upgrade   # && : run the 2nd ONLY if the 1st succeeded
+mkdir backups || echo "Already there" # || : run the 2nd ONLY if the 1st failed
+```
+
+#### Quotes & Spaces (The Classic Beginner Trap)
+The shell splits commands on spaces, so `rm My Notes.txt` tries to delete *two* files: `My` and `Notes.txt`. Wrap names with spaces in quotes:
+
+```bash
+rm "My Notes.txt"          # Quotes keep it as one filename (Tab-completion adds \ escapes for you)
+echo "Hello $USER"         # Double quotes: variables ARE filled in  -> Hello alex
+echo 'Hello $USER'         # Single quotes: everything is literal   -> Hello $USER
+```
+
+#### Watching & Paging Through Text (`less`, `head`, `tail -f`)
+```bash
+less /var/log/syslog       # Scroll a big file (/ to search, q to quit)
+head -n 20 data.csv        # First 20 lines
+tail -n 50 app.log         # Last 50 lines
+tail -f app.log            # FOLLOW the file live as new lines are written (Ctrl+C to stop)
+```
+*(`tail -f` in one terminal while you poke your app in another is one of the most useful debugging habits there is.)*
+
+> [!NOTE]
+> **Try It Yourself (2 mins):**
+> ```bash
+> ls /nope; echo "exit code: $?"          # Non-zero: it failed
+> ls /tmp > /dev/null && echo "worked!"   # && only fires on success
+> ```
 
 ### 14. Process Management (`ps`, `top`/`htop`, `kill`)
 Every running program is a **process** with a numeric **PID** (Process ID).
 
 ```bash
-ps aux | grep python       # Find running Python processes and their PIDs
+ps aux                     # Every running process with its PID
+pgrep -a python            # Find running Python processes and their PIDs
 htop                       # Interactive live dashboard of CPU, RAM, and processes
-kill 12345                 # Ask process 12345 politely to shut down
-kill -9 12345              # Force-kill immediately (last resort!)
+kill 12345                 # Ask process 12345 politely to shut down (sends SIGTERM)
+kill -9 12345              # Force-kill immediately (SIGKILL — last resort!)
 ```
-*(Tip: Press `Ctrl+C` in the terminal to stop whatever is currently running in the foreground.)*
+*(Tip: Press `Ctrl+C` in the terminal to stop whatever is currently running in the foreground. `Ctrl+Z` pauses it instead; type `bg` to keep it running in the background or `fg` to bring it back.)*
+
+#### Terminal Speed Tricks
+- **`Tab`** — Autocomplete commands and file paths. Press it twice to see all options. Use it constantly!
+- **`Ctrl+R`** — Search your command history as you type.
+- **`↑` / `history`** — Scroll back through (or list) past commands.
+- **`Ctrl+A` / `Ctrl+E`** — Jump to the start / end of the line.
+- **`sudo !!`** — Re-run your last command with `sudo` (for when you forgot).
+- **`which python3`** — Show exactly which program runs when you type a command.
 
 ### 15. Environment Variables & Your `PATH`
 When you type `python3`, how does Linux know where to find it? It checks the directories listed in your **`$PATH`** environment variable.
@@ -483,7 +573,15 @@ Then add a shortcut in `~/.ssh/config` so `ssh prod` replaces `ssh alex@192.168.
 Host prod
     HostName 192.168.1.50
     User alex
+    Port 2222
 ```
+
+#### Lock the Front Door: Turn Off Password Logins
+Remember the bots guessing passwords 24/7? Once your key login works, tell the **server** to stop accepting passwords entirely. On the server, edit `/etc/ssh/sshd_config` (with `sudo`) and set:
+```text
+PasswordAuthentication no
+```
+Then run `sudo systemctl restart ssh` (it's called `sshd` on Fedora/RHEL). **Keep your current session open and test a new login in a second terminal before you log out**, so a typo can't lock you out.
 
 ### 18. Services & `systemd` (`systemctl`, `journalctl`)
 Background programs—like Nginx, PostgreSQL, Docker, or SSH—are managed by **`systemd`**:
@@ -507,6 +605,9 @@ cp -r ~/project /tmp/project-backup-$(date +%F)
 echo "Done!"
 ```
 Save it as `backup.sh`, run `chmod +x backup.sh`, and run it with `./backup.sh`.
+
+> [!TIP]
+> **Install `shellcheck` on Day 1.** It's a free spell-checker for Bash scripts (`sudo apt install shellcheck`, then `shellcheck backup.sh`) that catches missing quotes, typos, and subtle bugs before they bite. Most editors can run it automatically as you type, and `shellcheck.net` works in your browser.
 
 ### 20. Compression & Archives (`tar`, `zip`)
 Linux loves `.tar.gz` ("tarballs")—`tar` bundles files into one archive, and `gzip` compresses it.
@@ -549,6 +650,7 @@ sudo ufw allow OpenSSH        # Always allow SSH BEFORE turning on a firewall!
 sudo ufw allow 80,443/tcp     # Allow HTTP/HTTPS
 sudo ufw enable               # Turn on Uncomplicated Firewall (Ubuntu/Debian)
 ```
+*(Fedora and RHEL use **`firewalld`** instead: `sudo firewall-cmd --add-service=http --permanent`. And a classic gotcha: ports you publish with `docker run -p` **bypass `ufw` rules entirely**, so a "blocked" database port can still be wide open. Publish to `127.0.0.1:5432:5432` when only your machine needs it.)*
 
 ### 25. Scheduled Tasks (`cron`)
 Need a script to run every night at 2:00 AM? Run `crontab -e` and add a 5-field schedule (`minute hour day month weekday`):
@@ -558,11 +660,15 @@ Need a script to run every night at 2:00 AM? Run `crontab -e` and add a 5-field 
 ```
 *(Use [crontab.guru](https://crontab.guru) whenever you forget the 5 fields—even senior engineers use it!)*
 
+**Gotcha:** cron runs your job with a bare-bones environment (a tiny `PATH`, none of your `~/.bashrc`), so a script that works in your terminal can fail silently in cron. Use full paths (`/usr/bin/python3`) and always log output like the `>> backup.log 2>&1` above. (On `systemd` distros, *systemd timers* are the modern alternative, with logs in `journalctl` for free.)
+
 ### 26. Symbolic Links (`ln -s`)
 A symlink is a lightweight pointer to another file or folder—great for pointing `/var/www/current` to `/var/www/release-v2` so deployments swap instantly:
 
 ```bash
 ln -s /path/to/real/file shortcut_name
+ln -sfn /var/www/release-v2 /var/www/current   # Re-point an existing link (-f force, -n treat old link as a file)
+ls -l /var/www/current                         # Shows: current -> /var/www/release-v2
 ```
 
 ### 27. Reading Built-in Docs (`--help`, `man`, `tldr`)
@@ -585,16 +691,19 @@ Most Linux distros ship lean by design. Once you're settled in, here are the add
 **Ollama** lets you download and run open-weight LLMs (like Llama, Qwen, Mistral, DeepSeek, or Gemma) directly on your own Linux machine—with one command, zero API bills, and complete privacy (your code never leaves your box).
 
 ```bash
-# Install Ollama on Linux
+# Install Ollama on Linux (official script — see the tip below)
 curl -fsSL https://ollama.com/install.sh | sh
 
 # Download and chat with a model
-ollama run qwen2.5-coder:7b
+ollama run qwen3:8b
 
 # Useful management commands
 ollama list      # See models downloaded on disk
 ollama ps        # See what's currently loaded in RAM/VRAM (and GPU vs. CPU split!)
 ```
+
+> [!TIP]
+> **About `curl ... | sh`:** Piping a script from the internet straight into your shell runs whatever it contains, sight unseen. It's fine from a well-known source over `https` like this one, but the Pro Enough habit is to peek first: `curl -fsSL https://ollama.com/install.sh | less`. Your distro's package manager (or Flatpak) is the safer default when it offers the app.
 
 #### How to Scope Out the Best Models for Your Machine's Resources
 Downloading a huge 70-billion-parameter model onto a 16 GB laptop will grind your system to a halt. Before pulling a model, spend 30 seconds checking what hardware you actually have:
@@ -616,12 +725,12 @@ df -h ~          # Check free disk space (models take 2 GB to 40+ GB each!)
 | Your Hardware | Sweet-Spot Model Size | What to Expect |
 | :--- | :--- | :--- |
 | **8–16 GB RAM (CPU-only, no discrete GPU)** | **1B – 4B** (e.g., `3b` / `4b` models) | Fast enough for quick coding Q&A, summaries, and offline experiments. |
-| **8 GB GPU VRAM** (or 16–32 GB RAM) | **7B – 9B** (e.g., `qwen2.5-coder:7b`, `llama3.1:8b`) | The everyday developer sweet spot—great quality and snappy on a single mid-range GPU. |
+| **8 GB GPU VRAM** (or 16–32 GB RAM) | **7B – 9B** (e.g., `qwen3:8b`, `llama3.1:8b`) | The everyday developer sweet spot—great quality and snappy on a single mid-range GPU. |
 | **16 GB GPU VRAM** (or 32+ GB RAM) | **14B – 24B** (e.g., `14b` coding/reasoning models) | Noticeably stronger coding & debugging accuracy while still fitting in VRAM. |
 | **24+ GB GPU VRAM** (e.g., RTX 3090/4090 or workstation) | **32B+** | Near cloud-grade local coding and reasoning with full privacy. |
 
 > [!TIP]
-> **Pick the right specialist:** General models are great for brainstorming, while coding-tuned models (like `qwen2.5-coder` or `deepseek-coder`) punch way above their weight class for code generation, refactoring, and explaining stack traces.
+> **Pick the right specialist:** General models are great for brainstorming, while coding-tuned models (look for `coder` in the name) punch way above their weight class for code generation, refactoring, and explaining stack traces. New models land every few months, so browse **`ollama.com/library`** (sort by popular, filter by size) to see what's current before you pull.
 
 ---
 
@@ -643,6 +752,9 @@ sudo usermod -aG wireshark $USER
 sudo tcpdump -i any port 443 -c 100 -w capture.pcap
 ```
 
+> [!CAUTION]
+> **Only capture traffic on networks and machines you own or have permission to monitor.** Sniffing other people's traffic on campus, office, or coffee-shop Wi-Fi can break school policy, your employment agreement, or the law. Your own laptop, home lab, and servers are fair game.
+
 ---
 
 ### 30. More Must-Have Add-Ins That Don't Usually Ship Built-In
@@ -652,14 +764,18 @@ These are the tools you'll see on almost every senior engineer's Linux setup wit
 | Tool | What It Is | Why Engineers Love It |
 | :--- | :--- | :--- |
 | **`ripgrep` (`rg`)** | Modern `grep` | 10x faster than `grep`, automatically skips `.git/` and `.gitignore` clutter. |
-| **`fd`** | Modern `find` | Clean, intuitive syntax (`fd "*.py"`) instead of memorizing `find` flags. |
-| **`fzf`** | Fuzzy finder | Press `Ctrl+R` or `Ctrl+T` to fuzzy-search your entire command history or project files instantly. |
+| **`fd`** | Modern `find` | Clean, intuitive syntax (`fd -e py`, or `fd config`) instead of memorizing `find` flags. |
+| **`fzf`** | Fuzzy finder | Once you enable its shell integration, `Ctrl+R` and `Ctrl+T` fuzzy-search your entire command history or project files instantly. |
 | **`bat`** | Modern `cat` | Displays files with syntax highlighting, line numbers, and Git diff markers. |
 | **`btop`** | System monitor | Gorgeous live terminal dashboard for CPU, RAM, disk, network, and GPU. |
 | **`jq`** | JSON processor | Slice, filter, and pretty-print JSON API responses right in the terminal. |
 | **`gh` & `lazygit`** | Git/GitHub CLI tools | Review PRs from the terminal (`gh pr list`) or stage/commit visually inside the CLI (`lazygit`). |
 | **`Tailscale`** | Zero-config Mesh VPN | Gives your laptop, Raspberry Pi, and cloud servers private WireGuard IPs that talk securely from anywhere—no router port-forwarding headaches! |
 | **`uv` / `mise`** | Runtime & package managers | Fast, isolated Python (`uv`) and multi-language (`mise`) version management without ever breaking your system's built-in Python or Node. |
+| **`shellcheck`** | Bash script linter | Catches quoting bugs and typos in your scripts before they run. |
+| **`ncdu`** | Disk-usage explorer | An interactive `du`: drill into folders to find exactly what's eating your disk. |
+
+*(Name gotcha: on Debian/Ubuntu, `fd` and `bat` install as **`fd-find`** and **`bat`** but the commands are called **`fdfind`** and **`batcat`**. Add `alias fd=fdfind` and `alias bat=batcat` to your `~/.bashrc`.)*
 
 ---
 
@@ -694,20 +810,21 @@ awk '$3 > 500 {print $1, $3 "ms"}' latency.log
 awk '{sum += $2} END {print "Total:", sum}' sales.txt
 ```
 
-#### Putting `grep` + `awk` Together (The Real Magic)
-Chain them with pipes (`|`) to answer real production questions in seconds:
+#### Putting `awk` + Friends Together (The Real Magic)
+Chain tools with pipes (`|`) to answer real production questions in seconds:
 
 ```bash
-# Find all HTTP 500 errors in an Nginx log, pull the requested URL ($7), and count the top offenders
-grep " 500 " /var/log/nginx/access.log | awk '{print $7}' | sort | uniq -c | sort -nr | head -10
+# Find the requested URLs ($7) that most often return HTTP 500 errors in an Nginx log
+awk '$9 == 500 {print $7}' /var/log/nginx/access.log | sort | uniq -c | sort -nr | head -10
 ```
+*(In Nginx's standard log format, column 9 is the status code and column 7 is the URL. `awk '$9 == 500'` checks exactly that column, so a response that happens to be 500 bytes long won't sneak into your results the way `grep " 500 "` can.)*
 
 *(Quick nod to **`sed`**: while `grep` filters rows and `awk` slices columns, **`sed`** does fast find-and-replace on text streams—for example, `sed 's/http:/https:/g' urls.txt` swaps every `http:` to `https:`.)*
 
 > [!NOTE]
-> **Try It Yourself (2 mins):** Run `ls -l` and use `awk` to print just the file size (`$5`) and filename (`$9`):
+> **Try It Yourself (2 mins):** Run `df -h` and use `awk` to print just each drive's mount point (`$6`) and how full it is (`$5`):
 > ```bash
-> ls -l | awk '{print $5, $9}'
+> df -h | awk 'NR > 1 {print $6, $5}'    # NR > 1 skips the header row
 > ```
 
 ---
@@ -732,7 +849,7 @@ When a professor asks for a formatted `.docx` essay, a slide deck, or a spreadsh
 | Tool | Best For | Why People Pick It |
 | :--- | :--- | :--- |
 | **LibreOffice** | Full all-in-one office suite | Free, open-source, offline, and pre-installed on most desktop distros (Writer for docs, Calc for spreadsheets, Impress for slides). |
-| **WordCraft** | Modern, fast MS Word alternative | A new open-source word processor written in **pure Rust** with a familiar Word-style ribbon UI, native `.docx` support, track changes, academic citations (APA/MLA/IEEE), offline privacy, and even a CLI (`wordcraft.cli`) & MCP server for developer automation. Available via Flatpak, Snap, AppImage, `.deb`, and `.rpm`. |
+| **WordCraft** | Modern, fast MS Word alternative | A new open-source word processor written in **pure Rust** with a familiar Word-style ribbon UI, native `.docx` support, track changes, academic citations (APA/MLA/IEEE), offline privacy, and a CLI & MCP server for developer automation. Download from its GitHub releases as a `.flatpak` bundle, AppImage, `.deb`, or `.rpm`. |
 | **ONLYOFFICE** | Pixel-close Microsoft Office fidelity | Free open-source suite with very strong `.docx`, `.xlsx`, and `.pptx` layout compatibility. |
 | **Google Docs / Office 365** | Group projects | Runs right inside Firefox or Chrome on Linux—zero installation needed. |
 | **LaTeX / Typst** | Lab reports, theses & resumes | Write structured plain text and compile publication-grade PDFs (Typst is the modern, fast Rust-powered alternative to LaTeX). |
@@ -748,7 +865,7 @@ Visit a software download page on Linux and you'll often see five different butt
 | Format | What It Is | When to Pick It |
 | :--- | :--- | :--- |
 | **Distro Package Manager** (`apt`, `dnf`, `pacman`) | Official curated packages | **Always check here first** for CLI tools, libraries, and core apps. |
-| **Flatpak** (via Flathub) | Universal sandboxed desktop apps | **Best default for GUI apps** (Discord, Spotify, OBS, WordCraft) across almost any distro. |
+| **Flatpak** (via Flathub) | Universal sandboxed desktop apps | **Best default for GUI apps** (Discord, Spotify, OBS) across almost any distro. |
 | **`.deb` / `.rpm`** | Native installer files | `.deb` is for Ubuntu/Debian/Mint (`sudo apt install ./file.deb`); `.rpm` is for Fedora/RHEL (`sudo dnf install ./file.rpm`). |
 | **AppImage** | Portable single-file app | Download, make executable (`chmod +x App.AppImage`), and run—no install step! |
 | **Snap** | Canonical's universal format | Built into Ubuntu; auto-updates in the background (works fine, though many devs prefer Flatpak). |
@@ -777,16 +894,20 @@ Mention proprietary software or Steam in a Linux forum and you'll immediately se
 Most modern laptops (especially ThinkPads, Framework laptops, and machines with Intel or AMD graphics) work out of the box on Linux. Three things are worth knowing upfront:
 
 - **GPUs (AMD/Intel vs. NVIDIA):** AMD and Intel graphics drivers are open-source and baked straight into the Linux kernel—zero setup. **NVIDIA** cards work great on Linux too (and shine for local AI/Ollama!), you just install the proprietary NVIDIA driver through your distro's built-in **Driver Manager** or package manager *(never download random `.run` scripts from NVIDIA's website unless you enjoy fixing black screens)*.
-- **Secure Boot:** Your motherboard's UEFI Secure Boot occasionally blocks third-party kernel modules (like VirtualBox or unsigned NVIDIA drivers). Most major distros (Ubuntu, Fedora) handle it automatically; if a driver refuses to load, toggling Secure Boot in BIOS/UEFI or enrolling the key fixes it cleanly.
+- **Secure Boot:** Your motherboard's UEFI Secure Boot occasionally blocks third-party kernel modules (like VirtualBox or unsigned NVIDIA drivers). Most major distros (Ubuntu, Fedora) handle it automatically. If a driver refuses to load, the clean fix is **enrolling its signing key** (the blue "MOK Management" screen that appears on reboot after the driver installs). Turning Secure Boot off also works, but treat that as the fallback.
 - **Dual-Booting with Windows:** You can install Linux alongside Windows and pick which OS to boot via the **GRUB** boot menu (using two separate SSDs is the cleanest setup). One classic heads-up: major Windows updates occasionally reset the UEFI boot order so your PC boots straight into Windows. **Don't panic**—your Linux files weren't deleted; just open your motherboard's boot menu (often `F12` or `F2`) and put Linux back at the top.
+
+> [!WARNING]
+> **Before you dual-boot, save your BitLocker recovery key.** Most modern Windows laptops encrypt the drive with BitLocker. Resizing partitions or changing Secure Boot settings can make Windows demand a 48-digit recovery key on the next boot. Find it first at `aka.ms/myrecoverykey` (or in Windows: *Manage BitLocker → Back up your recovery key*) and store it somewhere that isn't that laptop.
 
 ---
 
 ### 36. System Snapshots & Backups (`Timeshift` / `Btrfs`)
 
-Remember our rule that everyone breaks their Linux box at least once? **Timeshift** is your safety net—think of it as macOS Time Machine or Windows System Restore for Linux.
+Here's a promise: at some point, you *will* break your Linux box. (Everyone does. It's a rite of passage.) **Timeshift** is your safety net—think of it as macOS Time Machine or Windows System Restore for Linux.
 
-- Install **Timeshift** (`sudo apt install timeshift` or `sudo dnf install timeshift`) and schedule automatic daily/weekly snapshots of your system files (instantaneous if your distro uses the **Btrfs** filesystem, like Fedora or Linux Mint).
+- Install **Timeshift** (`sudo apt install timeshift`; it comes pre-installed on Linux Mint) and schedule automatic daily/weekly snapshots of your system files. On a normal **ext4** install (the default on Ubuntu and Mint) it copies changed files with `rsync`. If you installed Ubuntu or Mint on the **Btrfs** filesystem, it takes instant snapshots instead.
+- **On Fedora** (which uses Btrfs with its own layout), use **Snapper** instead (`sudo dnf install snapper`)—the go-to Btrfs snapshot tool, and the one openSUSE ships built in.
 - If a bad driver or risky tweak ever breaks your desktop, you roll back to yesterday's snapshot in 60 seconds.
 - **Important:** Timeshift backs up the *operating system*, not your personal files—still keep your code on **Git** and back up `/home` to an external drive or encrypted cloud backup!
 
@@ -812,6 +933,12 @@ git config --global init.defaultBranch main
 ssh-keygen -t ed25519 -C "you@example.com"
 cat ~/.ssh/id_ed25519.pub   # Copy this output into GitHub -> Settings -> SSH Keys
 ```
+*(On Fedora, swap step 1–2 for `sudo dnf upgrade -y` and `sudo dnf install -y git curl gcc make htop ripgrep jq`. Shortcut for step 4: install the GitHub CLI and run `gh auth login`, which can create and upload the key for you.)*
+
+#### On Windows with WSL2? Three Tips That Save Hours
+- **Keep your code inside Linux** (`~/projects`), not under `/mnt/c/...`. Reaching across into the Windows drive is many times slower for Git, `npm`, and builds.
+- **`explorer.exe .`** opens the current Linux folder in Windows File Explorer, and **`code .`** opens it in VS Code (with the WSL extension).
+- **Your Linux files live at `\\wsl$`** in File Explorer if you ever need to grab one from the Windows side.
 
 ---
 
@@ -823,7 +950,10 @@ When a command fails, a service crashes, or an app won't start, don't randomly p
 2. **Check typos & permissions:** Are you in the right folder (`pwd`)? Is the file executable (`ls -la`, `chmod +x`)? Does this command need `sudo`?
 3. **Check the logs:** For background services, run `journalctl -u <service> -n 50`; for apps and system issues, check `/var/log/`.
 4. **Check resources & ports:** Is the disk full (`df -h`)? Out of RAM (`free -h`)? Is another process already hogging your port (`sudo ss -tulpn`)?
-5. **Search the Arch Wiki:** Even if you're running Ubuntu, Mint, or Fedora, the **Arch Wiki** (`wiki.archlinux.org`) is the single best Linux troubleshooting encyclopedia on the internet.
+5. **Search the Arch Wiki (and ask for help wisely):** Even if you're running Ubuntu, Mint, or Fedora, the **Arch Wiki** (`wiki.archlinux.org`) is the single best Linux troubleshooting encyclopedia on the internet. Pasting the exact error into a search engine or an AI assistant works great too.
+
+> [!CAUTION]
+> **The golden rule for advice from the internet or an AI: never run a command you can't explain.** If a suggested fix includes `sudo`, `rm -rf`, `chmod 777`, or `curl ... | sh`, stop and paste it into **explainshell.com** (or ask *"what does each part of this do?"*) first. AI assistants are fantastic Linux tutors, but they can be confidently wrong, and `sudo` won't double-check for you.
 
 ---
 
@@ -840,17 +970,23 @@ When a command fails, a service crashes, or an app won't start, don't randomly p
 | Delete (careful!) | `rm file` / `rm -rf dir/` | **No Trash Can!** Double-check first |
 | Find files | `find . -name "*.py"` | Searches current folder & below |
 | Search inside files | `grep -rn "text" .` | Recursive with line numbers |
+| Read / follow a log | `less file` / `tail -f app.log` | `q` quits less; `Ctrl+C` stops tail |
+| Run if it worked | `cmd1 && cmd2` | `cmd2` only runs if `cmd1` succeeded |
+| Output + errors to file | `cmd > out.log 2>&1` | `2>/dev/null` hides errors |
+| Search command history | `Ctrl+R` | Start typing any part of the command |
 | Slice columns / math | `awk '{print $1, $3}' file` | Extract columns (`-F','` for CSVs) |
 | Local AI / check GPU | `ollama run <model>` / `ollama ps` | Run local LLM & check GPU/CPU split |
 | Run as admin | `sudo <command>` | Borrows `root` for one command |
 | Make executable | `chmod +x script.sh` | Fixes "Permission denied" |
+| Set exact permissions | `chmod 644 file` / `chmod 600 key` | r=4, w=2, x=1 per digit |
+| Find processes | `pgrep -a <name>` | PIDs + full command lines |
 | Check IP & routes | `ip a` / `ip route` | Modern replacement for `ifconfig` |
 | Check/set hostname | `hostname` / `sudo hostnamectl set-hostname <name>` | Machine name |
 | Remote terminal | `ssh user@host` | Encrypted remote login |
 | Copy over SSH | `scp file user@host:/path/` | Secure copy (`-r` for folders) |
 | Sync over SSH | `rsync -avz ./src/ user@host:/dst/` | Fast, resumable folder sync |
 | Check disk / RAM | `df -h` / `du -sh *` / `free -h` | Human-readable sizes |
-| Check processes | `htop` / `ps aux \| grep <name>` | Find & inspect running apps |
+| Check processes | `htop` / `ps aux` | Live dashboard / full list |
 | Check open ports | `sudo ss -tulpn` | See what's listening on which port |
 | Check services | `sudo systemctl status <svc>` | `start`, `stop`, `restart` |
 | View service logs | `journalctl -u <svc> -n 50` | Last 50 log lines |
@@ -874,7 +1010,7 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 - **Bash (Bourne-Again SHell):** The default command-line shell on most Linux distributions, servers, and CI/CD runners. Used both interactively and for writing automation scripts.
 - **Binary / Executable:** A compiled program file (like `/usr/bin/git` or `/usr/bin/python3`) that the operating system can run directly.
 - **Bottles:** A friendly Linux GUI app built on Wine that lets you install and run Windows software inside clean, isolated sandboxes.
-- **Btrfs (B-Tree Filesystem):** A modern Linux filesystem (default on Fedora and popular on Mint/Arch) with built-in instant snapshots and rollback support.
+- **Btrfs (B-Tree Filesystem):** A modern Linux filesystem (default on Fedora and openSUSE, and an install-time option on most other distros) with built-in instant snapshots and rollback support.
 
 ### C
 - **cgroups (Control Groups):** A built-in Linux kernel feature that limits and meters how much CPU, memory, and I/O a group of processes can use—one of the two core building blocks of containers.
@@ -903,6 +1039,7 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 ### E
 - **Encryption:** Scrambling data mathematically so that only authorized parties with the right key can read it—what keeps SSH and HTTPS safe on public Wi-Fi.
 - **Environment Variable:** A named key-value pair (like `PATH` or `HOME`) stored in your shell session that programs read to learn about their surroundings or configuration.
+- **Exit Code:** The number every command reports when it finishes: `0` means success, anything else means failure. See the last one with `echo $?`; `&&` and `||` act on it.
 
 ### F
 - **Filesystem:** The hierarchical tree structure (starting at `/`) that organizes all files, folders, and devices on a Linux machine.
@@ -923,11 +1060,11 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 - **Home Directory (`~` / `/home/<user>`):** Your personal folder on Linux where your files, code projects, and personal dotfiles live.
 - **Hostname & `/etc/hosts`:** A human-readable name for a computer on a network (e.g., `dev-box`). `/etc/hosts` is a local lookup file where you can manually map hostnames to IP addresses.
 - **HTTP / HTTPS:** The protocols web browsers and REST APIs use to communicate. HTTPS adds TLS encryption so traffic can't be eavesdropped on.
-- **Hypervisor:** Software (like VirtualBox, VMware, UTM, or Linux KVM) that creates and runs Virtual Machines by emulating hardware.
+- **Hypervisor:** Software (like VirtualBox, VMware, UTM, or Linux KVM) that creates and runs Virtual Machines by giving each one its own slice of virtualized hardware.
 - **Hyprland:** A modern, fast, eye-candy Wayland tiling window manager popular with keyboard-driven Linux developers (and the compositor used by Omarchy).
 
 ### I
-- **IP Address (IPv4):** A numerical network address (four numbers like `192.168.1.42`) that identifies a device so other machines know where to send packets.
+- **IP Address (IPv4 / IPv6):** A numerical network address that identifies a device so other machines know where to send packets. IPv4 is four numbers like `192.168.1.42`; IPv6 is the newer, much longer format like `2001:db8::42`.
 - **ISO Image (`.iso`):** A single disk-image file containing an entire operating system installer, commonly flashed onto a USB stick to create a Live USB.
 
 ### J
@@ -935,6 +1072,7 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 
 ### K
 - **Kernel:** The core engine of an operating system. It talks directly to your hardware (CPU, RAM, disks, network card) and manages processes, memory, and security.
+- **Kernel Module / KVM:** A kernel module is a piece of driver code loaded into the running kernel (like the NVIDIA driver). **KVM** (*Kernel-based Virtual Machine*) is the module that turns Linux itself into a fast hypervisor.
 - **Kubernetes (K8s):** An open-source container orchestrator that automatically deploys, scales, load-balances, and heals fleets of containers across clusters of servers.
 
 ### L
@@ -942,7 +1080,7 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 - **LibreOffice:** The classic, free, open-source Linux office suite (Writer, Calc, Impress) that ships pre-installed on many desktop distros.
 - **Live USB (Live OS):** A bootable USB thumb drive containing a complete Linux OS you can run directly in RAM without installing anything or modifying your hard drive.
 - **LLM (Large Language Model):** An AI model trained on massive amounts of text and code (such as Llama, Qwen, or DeepSeek) that can be run locally via tools like Ollama.
-- **Localhost (`127.0.0.1`):** A special loopback address that always points back to the exact machine you're currently sitting on.
+- **Localhost (`127.0.0.1` / `::1`) vs. `0.0.0.0`:** `localhost` is a special loopback address that always points back to the exact machine you're currently sitting on. A server listening on `0.0.0.0` instead accepts connections on *every* network interface, so other machines can reach it too.
 
 ### M
 - **Man Pages (`man`):** Built-in offline reference manuals for Linux commands and system files (e.g., `man grep`).
@@ -970,7 +1108,8 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 - **Pipe (`|`):** A shell operator that takes the output (`stdout`) of one command and feeds it directly as the input (`stdin`) of the next command.
 - **Plain Text:** Unencrypted, human-readable text. Great for config files; dangerous for passwords sent over a network.
 - **Port:** A numbered "door" (0–65535) on an IP address that routes network traffic to a specific program (for example, port `22` for SSH, `80` for HTTP, `443` for HTTPS).
-- **Private IP vs. Public IP:** Private IPs (`192.168.x.x`, `10.x.x.x`) only work inside a local network (home/campus/office); Public IPs are globally routable on the open internet.
+- **Port Forwarding:** A router rule that sends traffic arriving on one of its public ports to a specific machine on your private network, so outsiders can reach it.
+- **Private IP vs. Public IP:** Private IPs (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`) only work inside a local network (home/campus/office); Public IPs are globally routable on the open internet.
 - **Process:** A running instance of a program in memory.
 - **Proprietary Driver:** Closed-source hardware driver software provided by a manufacturer (most commonly NVIDIA GPUs on Linux) to unlock full performance and features.
 - **Proton:** Valve's compatibility layer built into Steam (powered by Wine and Vulkan) that lets thousands of Windows games run smoothly on Linux.
@@ -997,7 +1136,10 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 - **Secure Boot:** A UEFI firmware security feature that verifies operating systems and kernel drivers are cryptographically signed before loading them.
 - **Shell:** The command-interpreter program (like Bash, Zsh, or Fish) running inside your terminal that parses what you type and talks to the OS.
 - **Shell Script (`.sh`) & Shebang (`#!/usr/bin/env bash`):** A text file containing a series of shell commands to run as a program. The first line (`#!...`, called a *shebang*) tells Linux which interpreter should run the file.
+- **ShellCheck:** A free linter that scans Bash scripts for bugs, missing quotes, and risky patterns before you run them.
+- **Signal (`SIGTERM`, `SIGKILL`):** A message the kernel delivers to a process. `kill` sends `SIGTERM` ("please shut down cleanly"); `kill -9` sends `SIGKILL` ("stop right now," no cleanup); `Ctrl+C` sends `SIGINT`.
 - **Snap:** Canonical's sandboxed, auto-updating universal app package format built into Ubuntu.
+- **Snapper:** A Btrfs snapshot tool for rolling back system changes—built into openSUSE and the usual pick on Fedora (fills the same role as Timeshift).
 - **SSH (Secure Shell):** The standard encrypted protocol for logging into remote Linux terminals and transferring files securely over a network.
 - **SSH Keypair (Public & Private Key):** A mathematically linked pair of cryptographic files used to log into SSH servers without passwords. You share the **public** key (`.pub`) freely and guard the **private** key like a house key.
 - **Standard Streams (`stdin`, `stdout`, `stderr`):** The three default text channels every CLI program has: standard input (keyboard/pipe in), standard output (normal results), and standard error (error messages).
@@ -1011,6 +1153,7 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 - **Tailscale:** A zero-config mesh VPN built on WireGuard that connects your laptops, Raspberry Pis, and servers over private encrypted IPs without needing router port forwarding.
 - **Tarball (`.tar.gz`):** A folder or set of files bundled together with `tar` and compressed with `gzip`—Linux's go-to archive format.
 - **TCP / UDP:** The two main transport protocols on IP networks. **TCP** guarantees ordered, reliable delivery (used by web pages and SSH); **UDP** prioritizes low-latency speed (used by DNS, video calls, and gaming).
+- **TLS (Transport Layer Security):** The encryption layer that puts the "S" in HTTPS, keeping web traffic private and tamper-proof in transit.
 - **Telnet:** An ancient, unencrypted remote-terminal protocol—obsolete for logins because it sends passwords in plain text (replaced by SSH).
 - **Terminal / Terminal Emulator:** The graphical window (like GNOME Terminal, Ghostty, Alacritty, or iTerm2) that displays text and hosts your shell.
 - **Terminal Multiplexer (`tmux`):** A tool that lets you split one terminal into multiple panes and keep remote sessions running in the background even if you disconnect.
@@ -1020,7 +1163,7 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 ### U
 - **UEFI / BIOS:** The low-level motherboard firmware that initializes your hardware when you press the power button and hands control over to your OS bootloader (like GRUB).
 - **UID (User ID):** The internal number Linux uses to identify a user account (`root` is always UID `0`; normal users typically start at `1000`).
-- **Unix:** The influential 1970s operating system created at AT&T Bell Labs whose design and philosophy inspired both Linux and macOS.
+- **Unix:** The influential 1970s operating system created at AT&T Bell Labs. Linux is a Unix-*like* rewrite inspired by it, while macOS descends from Unix through BSD and is officially certified as a Unix.
 - **UTF-8:** The universal character encoding for plain text files across Linux and the web, supporting every modern alphabet and emoji cleanly.
 
 ### V
@@ -1030,8 +1173,10 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 - **Vulkan:** A modern, cross-platform, high-performance graphics API used natively on Linux and by Steam's Proton to run 3D games smoothly.
 
 ### W
+- **Wayland / X11:** The two display systems that draw windows on a Linux desktop. X11 is the 1980s veteran; Wayland is its modern, more secure replacement and the default on most current distros (Hyprland is Wayland-only).
 - **Wildcard (`*`):** A special pattern character in the shell that matches zero or more characters—for example, `*.py` matches every Python file in a folder.
 - **Wine:** A compatibility layer ("Wine Is Not an Emulator") that translates Windows API calls into native Linux calls so Windows apps and games can run without a full Windows VM.
+- **WireGuard:** A fast, modern, minimal VPN protocol built into the Linux kernel (and the engine underneath Tailscale).
 - **Wireshark:** The industry-standard graphical network packet analyzer for inspecting live network traffic and `.pcap` captures.
 - **WordCraft:** A modern, open-source word processor written in pure Rust featuring a familiar ribbon UI, native `.docx` support, academic citations, offline privacy, and CLI/MCP developer automation.
 - **WSL / WSL2 (Windows Subsystem for Linux):** A built-in Windows feature that lets you run a real Linux environment and terminal directly alongside Windows.
@@ -1047,13 +1192,13 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 You've got the "Pro Enough" foundation—here is where to go when you want to level up, stay current, or nerd out on a rainy weekend.
 
 ### Traditional Media & Books (Worth Putting on Your Shelf)
-- **O'Reilly Media (`oreilly.com`):** The iconic animal-cover tech books. Standouts for Linux engineers include *Linux Pocket Guide* (Daniel Barrett — tiny, practical desk reference), *Learning the bash Shell*, and *Mastering Regular Expressions*.
+- **O'Reilly Media (`oreilly.com`):** The iconic animal-cover tech books. Standouts for Linux engineers include *Linux Pocket Guide* (Daniel Barrett — tiny, practical desk reference), *Efficient Linux at the Command Line* (also Barrett — the perfect "next step" after this guide), and *Mastering Regular Expressions*.
 - ***The Linux Command Line* (William Shotts, No Starch Press):** Arguably the single friendliest deep-dive into the shell—and legally free to read online at `linuxcommand.org`.
 - ***How Linux Works* (Brian Ward, No Starch Press):** The best bridge from "I can run commands" to "I actually understand how the kernel, booting, and networking work under the hood."
 - ***UNIX and Linux System Administration Handbook* (Nemeth et al.):** The classic "purple book" for anyone heading toward DevOps, SRE, or infrastructure engineering.
 
 ### Online Tech & Linux News Sites
-- **Hacker News (`news.ycombinator.com`):** The daily front page of software engineering—great for spotting new open-source tools (like Omarchy, WordCraft, or Ollama) and reading candid engineer debates in the comments.
+- **Hacker News (`news.ycombinator.com`):** The daily front page of software engineering—great for spotting new open-source tools (like Omarchy or Ollama) and reading candid engineer debates in the comments.
 - **Techmeme (`techmeme.com`):** The fastest 60-second pulse check on the tech industry, AI, cloud, and major platform news without fluff.
 - **LWN.net (`lwn.net`):** Deep, serious journalism covering the Linux kernel, distributions, and open-source governance.
 - **Phoronix (`phoronix.com`):** The go-to site for Linux kernel releases, AMD/NVIDIA GPU benchmarks, and hardware support news.
@@ -1071,9 +1216,11 @@ You've got the "Pro Enough" foundation—here is where to go when you want to le
 - **ThePrimeagen & Dreams of Autonomy:** Terminal-first workflows, Neovim, `tmux`, Arch/Hyprland setups, and software engineering culture.
 
 ### Interactive Practice & Reference Sites
+- **The Missing Semester of Your CS Education (`missing.csail.mit.edu`):** MIT's free lecture series on exactly the skills classes skip—the shell, scripting, Vim, Git, and debugging. Tailor-made for students reading this guide.
 - **The Arch Wiki (`wiki.archlinux.org`):** The best Linux documentation on Earth—useful even if you run Ubuntu or Fedora.
 - **OverTheWire: Bandit (`overthewire.org/wargames/bandit/`):** A free, gamified SSH puzzle wargame that teaches real CLI skills level by level—*huge* favorite for students.
 - **explainshell.com:** Paste any scary Linux command you find online and it visually breaks down every single flag and pipe.
+- **ShellCheck (`shellcheck.net`):** Paste in a Bash script and get instant, friendly warnings about bugs and bad habits.
 - **Linux Journey (`linuxjourney.com`):** Bite-sized, interactive lessons covering everything from basic commands to networking and processes.
 
 ---

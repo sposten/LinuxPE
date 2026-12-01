@@ -12,7 +12,7 @@ A friendly, practical, zero-gatekeeping introduction to Linux built for students
 
 1. **Part 1: The Foundations** — Why Linux exists (90-second Unix/GNU/Linux history), distros, Live USBs, Omarchy, CLI vs. GUI, `sudo` & passwords, the filesystem from `/` out, file navigation/search/deletion, Networking 101 (IPs, NAT, hostnames), and FTP → SSH.
 2. **Part 2: Two Big Concepts First** — Shells & why almost everyone uses Bash; VMs vs. Containers vs. Kubernetes.
-3. **Part 3: Leveling Up** — 17 everyday engineer essentials (`chmod`, package managers, pipes, processes, `PATH`, `nano`/`vim`, SSH keys, `systemd`, Bash scripting, `tar`, `df`/`free`, `curl`/`jq`, `tmux`, `ss`/`ufw`, `cron`, symlinks, `man`).
+3. **Part 3: Leveling Up** — 17 everyday engineer essentials (`chmod` & octal permissions, package managers, pipes/redirection/exit codes/quoting, `tail -f`, processes & terminal shortcuts, `PATH`, `nano`/`vim`, SSH keys, `systemd`, Bash scripting, `tar`, `df`/`free`, `curl`/`jq`, `tmux`, `ss`/`ufw`, `cron`, symlinks, `man`).
 4. **Part 4: The Engineer's Toolkit** — Ollama (including a hardware/VRAM model-scoping guide), Wireshark & `tcpdump`, modern CLI add-ins (`ripgrep`, `fd`, `fzf`, `bat`, `btop`, `Tailscale`, `uv`/`mise`), `grep`/`awk`/`sed`, and Modern Text Editors vs. Word Processors (LibreOffice, WordCraft, Markdown, LaTeX/Typst).
 5. **Part 5: Real-World Survival** — App formats (`Flatpak`, `AppImage`, `.deb`, `.rpm`, `Snap`), commercial software & gaming (Steam/Proton, Wine/Bottles & community debate), NVIDIA/dual-booting, `Timeshift` snapshots, a First-10-Minutes dev checklist, and a 5-step troubleshooting playbook.
 6. **Appendix A:** Printable 1-Page CLI Cheat Sheet.

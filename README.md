@@ -18,3 +18,11 @@ A friendly, practical, zero-gatekeeping introduction to Linux built for students
 6. **Appendix A:** Printable 1-Page CLI Cheat Sheet.
 7. **Appendix B:** Generous A–Z Glossary of Technical Terms.
 8. **Appendix C:** Where to Learn More (O'Reilly & No Starch books, Hacker News, Techmeme, top Linux/engineering YouTubers, and interactive labs).
+
+## Read It Online
+
+The latest edition is published free at **[proenough.com/library/pro-enough-linux-guide](https://proenough.com/library/pro-enough-linux-guide/)**.
+
+## License
+
+© 2026 Sam Posten, ProEnough LLC. Licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (see [`LICENSE`](LICENSE)). You're free to read, print, share, and adapt it, including for classes and workshops, as long as you credit "Sam Posten, ProEnough LLC (proenough.com)" and share adapted versions under the same license.

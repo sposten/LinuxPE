@@ -1,12 +1,14 @@
 # The "Pro Enough" New User's Guide to Linux
 
+**By Sam Posten, ProEnough LLC** · [proenough.com](https://proenough.com/library/pro-enough-linux-guide/) · Edition 1.0 (December 2026) · Free under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
 Welcome! If you're a student or a newly minted software engineer, you've probably heard people talk about Linux like it's either a magical superpower or an intimidating black box full of green text.
 
 Good news: you don't need to compile your own kernel or memorize 400 manual pages to use Linux effectively. You just need to be **Pro Enough**—comfortable enough to navigate, build, troubleshoot, and deploy without panicking when the GUI disappears.
 
 Let's get you there.
 
-*Last updated: December 2026. Linux moves fast—tool versions and model names especially—so double-check anything that looks dated.*
+*Last updated: December 2026. The latest edition always lives at [proenough.com](https://proenough.com/library/pro-enough-linux-guide/). Linux moves fast—tool versions and model names especially—so double-check anything that looks dated.*
 
 ---
 
@@ -1227,3 +1229,7 @@ You've got the "Pro Enough" foundation—here is where to go when you want to le
 
 ### One Final Rule of Being "Pro Enough"
 You are going to break something eventually—a config file, a path, a permission. **That's normal.** Every senior engineer has a story about accidentally breaking their own Linux box. Read the error message, check the logs, search the docs, and fix it. That's how you level up.
+
+---
+
+*© 2026 Sam Posten, ProEnough LLC. This guide is free to read, print, share, and adapt under the [Creative Commons Attribution-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-sa/4.0/) (CC BY-SA 4.0): credit "Sam Posten, ProEnough LLC (proenough.com)" and share any adapted versions under the same license. Latest edition and source: [proenough.com](https://proenough.com/library/pro-enough-linux-guide/) · [github.com/sposten/LinuxPE](https://github.com/sposten/LinuxPE).*

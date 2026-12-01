@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The "Pro Enough" New User's Guide to Linux</title>
+  <meta name="author" content="Sam Posten, ProEnough LLC" />
+  <meta name="description" content="A free, friendly, practical introduction to Linux for students and new software engineers." />
+  <link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/" />
   <style>
     :root {
       --bg: #ffffff;
@@ -282,6 +285,7 @@
       font-size: 0.94rem;
     }
 
+    .license-note { margin-top: 1.2rem; font-size: 0.85em; color: var(--muted, #555); }
     .footer-box {
       margin-top: 2rem;
       padding: 1.1rem 1.3rem;
@@ -320,6 +324,8 @@
       .cheat-sheet th, .cheat-sheet td { padding: 0.28rem 0.5rem; }
       td code { overflow-wrap: anywhere; }
       .callout, .diagram-box { page-break-inside: avoid; overflow: visible; }
+      .footer-box { page-break-inside: avoid; break-inside: avoid; }
+      .license-note { page-break-before: avoid; break-before: avoid; }
       h2, .part-header { page-break-after: avoid; }
     }
   </style>
@@ -331,14 +337,15 @@
     </div>
 
     <header class="hero">
-      <span class="badge">Student &amp; New Engineer Handout</span>
+      <span class="badge">Student &amp; New Engineer Handout · Edition 1.0</span>
       <h1>The "Pro Enough" New User's Guide to Linux</h1>
       <p class="subtitle">
         You don't need to compile your own kernel or memorize 400 manual pages. You just need to be
         <strong>Pro Enough</strong>—comfortable enough to navigate, build, troubleshoot, and deploy
         without panicking when the GUI disappears.
       </p>
-      <p class="subtitle"><em>Last updated: December 2026. Linux moves fast—tool versions and model names especially—so double-check anything that looks dated.</em></p>
+      <p class="subtitle"><strong>By Sam Posten, ProEnough LLC</strong> · <a href="https://proenough.com/library/pro-enough-linux-guide/">proenough.com</a> · Free under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+      <p class="subtitle"><em>Last updated: December 2026. The latest edition always lives at proenough.com. Linux moves fast—tool versions and model names especially—so double-check anything that looks dated.</em></p>
     </header>
 
     <div class="part-header">Part 1: The Foundations</div>
@@ -1445,6 +1452,7 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <strong>One Final Rule of Being "Pro Enough":</strong> You are going to break something eventually—a config file, a path, a permission.
         <strong>That's normal.</strong> Read the error message, check the logs, search the docs, and fix it. That's how you level up.
       </div>
+      <p class="license-note">© 2026 Sam Posten, ProEnough LLC. Free to read, print, share, and adapt under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a> (CC BY-SA 4.0): credit "Sam Posten, ProEnough LLC (proenough.com)" and share adapted versions under the same license. Latest edition: <a href="https://proenough.com/library/pro-enough-linux-guide/">proenough.com/library/pro-enough-linux-guide</a> · Source: <a href="https://github.com/sposten/LinuxPE">github.com/sposten/LinuxPE</a></p>
     </section>
   </main>
 </body>

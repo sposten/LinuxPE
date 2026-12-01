@@ -316,6 +316,8 @@
         page-break-inside: avoid;
       }
       table { font-size: 9pt; page-break-inside: avoid; }
+      .cheat-sheet table { font-size: 8.2pt; }
+      .cheat-sheet th, .cheat-sheet td { padding: 0.28rem 0.5rem; }
       td code { overflow-wrap: anywhere; }
       .callout, .diagram-box { page-break-inside: avoid; overflow: visible; }
       h2, .part-header { page-break-after: avoid; }
@@ -336,7 +338,7 @@
         <strong>Pro Enough</strong>—comfortable enough to navigate, build, troubleshoot, and deploy
         without panicking when the GUI disappears.
       </p>
-      <p class="subtitle"><em>Last updated: November 2026. Linux moves fast—tool versions and model names especially—so double-check anything that looks dated.</em></p>
+      <p class="subtitle"><em>Last updated: December 2026. Linux moves fast—tool versions and model names especially—so double-check anything that looks dated.</em></p>
     </header>
 
     <div class="part-header">Part 1: The Foundations</div>
@@ -460,19 +462,19 @@ sudo whoami</code></pre>
       <em>Watch out:</em> <code>/</code> is the root directory, <code>root</code> is the superuser, and <code>/root</code> is the superuser's private home folder.
     </p>
     <div class="diagram-box">
-      <pre style="margin:0;"><code>/                        &lt;-- Root of the entire filesystem
+      <pre style="margin:0;"><code>/                  &lt;-- Root of the entire filesystem
 ├── home/
-│   └── alex/   (~)      &lt;-- Your personal home folder (90% of your life!)
-├── root/                &lt;-- The root superuser's private home
-├── etc/                 &lt;-- System config files (originally "et cetera";
-                             remember it as "Editable Text Configs")
-├── usr/bin/             &lt;-- Everyday commands (ls, git, python3; /bin points here)
+│   └── alex/ (~)  &lt;-- Your personal home folder (90% of your life!)
+├── root/          &lt;-- The root superuser's private home
+├── etc/           &lt;-- System config files (originally "et cetera";
+│                      remember it as "Editable Text Configs")
+├── usr/bin/       &lt;-- Everyday commands (ls, git, python3; /bin links here)
 ├── var/
-│   └── log/             &lt;-- System &amp; app logs (check here when stuff breaks)
-├── tmp/                 &lt;-- Temporary scratch space (usually wiped on reboot)
-├── dev/                 &lt;-- Hardware devices as files (disks, /dev/null)
-├── opt/                 &lt;-- Optional third-party apps
-└── media/ &amp; mnt/        &lt;-- Plugged-in USB drives &amp; mounted shares</code></pre>
+│   └── log/       &lt;-- System &amp; app logs (check here when stuff breaks)
+├── tmp/           &lt;-- Temporary scratch space (usually wiped on reboot)
+├── dev/           &lt;-- Hardware devices as files (disks, /dev/null)
+├── opt/           &lt;-- Optional third-party apps
+└── media/ &amp; mnt/  &lt;-- Plugged-in USB drives &amp; mounted shares</code></pre>
     </div>
 
     <h2>6. Navigating, Moving, Searching &amp; Deleting Files</h2>
@@ -533,8 +535,11 @@ sudo nmcli con up "Wired connection 1"</code></pre>
     </div>
 
     <p><strong>DNS</strong> (the internet's phonebook) turns names like <code>github.com</code> into IPs. If <code>ping 8.8.8.8</code> works but websites don't, suspect DNS:</p>
-    <pre><code>dig github.com +short     # Which IP does this name point to? (install dnsutils/bind-utils if missing)
-resolvectl status         # Which DNS servers am I using? (systemd distros)</code></pre>
+    <pre><code># Which IP does this name point to? (install dnsutils/bind-utils if missing)
+dig github.com +short
+
+# Which DNS servers is my machine using? (systemd distros)
+resolvectl status</code></pre>
 
     <h2>8. Moving Files Across Machines: From FTP to SSH</h2>
     <p>
@@ -637,10 +642,11 @@ cat /etc/shells</code></pre>
     <div class="callout note">
       <strong class="label">Try It Yourself (3 mins)</strong>
       With Docker installed (or Podman—just swap <code>docker</code> for <code>podman</code>), launch a throwaway Ubuntu container:
-      <pre><code>docker run --rm -it ubuntu bash   # Open a shell inside Ubuntu (--rm deletes it on exit)
-cat /etc/os-release               # Inside: "I'm Ubuntu!" even on a Fedora host
+      <pre><code># Download Ubuntu &amp; open a shell (--rm deletes container on exit)
+docker run --rm -it ubuntu bash
+cat /etc/os-release   # Inside: "I'm Ubuntu!" even on a Fedora host
 exit
-docker ps -a                      # Yours already cleaned itself up</code></pre>
+docker ps -a          # Yours already cleaned itself up</code></pre>
     </div>
     <div class="callout caution">
       <strong class="label">The <code>docker</code> Group Is Root in Disguise</strong>
@@ -652,9 +658,14 @@ docker ps -a                      # Yours already cleaned itself up</code></pre>
     <h2>11. File Permissions &amp; Ownership (<code>chmod</code>, <code>chown</code>)</h2>
     <p><code>ls -l</code> shows permissions like <code>-rwxr-xr-x</code>: <strong>Owner</strong>, <strong>Group</strong>, <strong>Everyone Else</strong> (<code>r</code>=read, <code>w</code>=write, <code>x</code>=execute).</p>
     <p><strong>The magic numbers:</strong> one digit each for Owner / Group / Everyone, where <code>r</code>=4, <code>w</code>=2, <code>x</code>=1. So <code>755</code> = <code>rwxr-xr-x</code> (scripts), <code>644</code> = <code>rw-r--r--</code> (normal files), <code>600</code> = <code>rw-------</code> (SSH keys &amp; secrets).</p>
-    <pre><code>chmod +x deploy.sh          # Make a script executable (fixes "Permission denied")
-chmod 600 ~/.ssh/id_ed25519 # Private: owner read/write only (SSH refuses keys others can read)
-sudo chown alex:alex app/   # Change file/folder owner and group</code></pre>
+    <pre><code># Make a script executable (fixes "Permission denied")
+chmod +x deploy.sh
+
+# Owner read/write only (SSH refuses keys others can read)
+chmod 600 ~/.ssh/id_ed25519
+
+# Change file/folder owner and group
+sudo chown alex:alex app/</code></pre>
     <div class="callout note">
       <strong class="label">Try It Yourself (1 min)</strong>
       <pre><code>echo 'echo "I ran!"' &gt; /tmp/hi.sh
@@ -759,8 +770,11 @@ sudo ufw enable             # Turn on firewall (Ubuntu/Debian)</code></pre>
     <p><strong>Gotcha:</strong> cron runs with a bare-bones environment (tiny <code>PATH</code>, no <code>~/.bashrc</code>)—use full paths and always log output. (<em>systemd timers</em> are the modern alternative.)</p>
 
     <h2>26. Symbolic Links (<code>ln -s</code>)</h2>
-    <pre><code>ln -s /path/to/real/file shortcut_name           # Create a lightweight pointer/shortcut
-ln -sfn /var/www/release-v2 /var/www/current     # Re-point an existing link (instant deploy swap)</code></pre>
+    <pre><code># Create a lightweight pointer/shortcut
+ln -s /path/to/real/file shortcut_name
+
+# Re-point an existing link (instant deploy swap)
+ln -sfn /var/www/release-v2 /var/www/current</code></pre>
 
     <h2>27. Reading Built-in Docs (<code>--help</code>, <code>man</code>, <code>tldr</code>)</h2>
     <pre><code>grep --help   # Quick flag summary

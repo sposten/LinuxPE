@@ -6,7 +6,7 @@ Good news: you don't need to compile your own kernel or memorize 400 manual page
 
 Let's get you there.
 
-*Last updated: November 2026. Linux moves fast—tool versions and model names especially—so double-check anything that looks dated.*
+*Last updated: December 2026. Linux moves fast—tool versions and model names especially—so double-check anything that looks dated.*
 
 ---
 

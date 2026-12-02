@@ -10,12 +10,12 @@ A friendly, practical, zero-gatekeeping introduction to Linux built for students
 
 ## What's Inside
 
-1. **Part 1: The Foundations** — Why Linux exists (90-second Unix/GNU/Linux history), distros, Live USBs, Omarchy, CLI vs. GUI, `sudo` & passwords, the filesystem from `/` out, file navigation/search/deletion, Networking 101 (IPs, NAT, hostnames), and FTP → SSH.
-2. **Part 2: Two Big Concepts First** — Shells & why almost everyone uses Bash; VMs vs. Containers vs. Kubernetes.
-3. **Part 3: Leveling Up** — 17 everyday engineer essentials (`chmod` & octal permissions, package managers, pipes/redirection/exit codes/quoting, `tail -f`, processes & terminal shortcuts, `PATH`, `nano`/`vim`, SSH keys, `systemd`, Bash scripting, `tar`, `df`/`free`, `curl`/`jq`, `tmux`, `ss`/`ufw`, `cron`, symlinks, `man`).
-4. **Part 4: The Engineer's Toolkit** — Ollama (including a hardware/VRAM model-scoping guide), Wireshark & `tcpdump`, modern CLI add-ins (`ripgrep`, `fd`, `fzf`, `bat`, `btop`, `Tailscale`, `uv`/`mise`), `grep`/`awk`/`sed`, and Modern Text Editors vs. Word Processors (LibreOffice, WordCraft, Markdown, LaTeX/Typst).
-5. **Part 5: Real-World Survival** — App formats (`Flatpak`, `AppImage`, `.deb`, `.rpm`, `Snap`), commercial software & gaming (Steam/Proton, Wine/Bottles & community debate), NVIDIA/dual-booting, `Timeshift` snapshots, a First-10-Minutes dev checklist, and a 5-step troubleshooting playbook.
-6. **Appendix A:** Printable 1-Page CLI Cheat Sheet.
+1. **Part 1: The Foundations** — Why Linux exists (90-second Unix/GNU/Linux history), distros (Omarchy included), Live USBs and what "non-persistent" means, CLI vs. GUI, `sudo` & passwords, the filesystem from `/` out, file navigation/search/deletion plus built-in help (`--help`, `man`, `tldr`), Networking 101 (IPs, NAT, DHCP reservations, hostnames), and FTP → SSH.
+2. **Part 2: Two Big Concepts First** — Shells (Bash, plus why people pick Zsh or Fish); VMs vs. Containers vs. Kubernetes with real-world examples, and QEMU/KVM, Linux's built-in VM engine.
+3. **Part 3: Leveling Up** — 15 more essentials. Sections 11–17 are the everyday toolbelt (permissions tables, `apt`/`dnf`/`pacman`, pipes, `&&` and escaping, processes, aliases and `~/.bashrc`, `nano`/`vim` and why veterans love `vi`, SSH keys). Sections 18–25 are "Running a Real Server": one web-server scenario where `tmux`, `systemctl`/`journalctl`, `ss`/`curl`/`ufw`, `df`/`du`/`free`, a `tar` backup script, `cron` and symlink releases work together, ending with a symptom → command table.
+4. **Part 4: The Engineer's Toolkit** — Ollama (how to browse and choose models, plus a hardware/VRAM sizing guide), Wireshark & `tcpdump`, modern CLI add-ins (`ripgrep`, `fd`, `fzf`, `bat`, `btop`, `Tailscale`, `uv`/`mise`), `grep`/`awk`/`sed`, and Modern Text Editors vs. Word Processors (LibreOffice, WordCraft, Markdown, LaTeX/Typst).
+5. **Part 5: Real-World Survival** — App formats (`Flatpak` & Flathub, `AppImage`, `.deb`, `.rpm`, `Snap`), commercial software & gaming (Steam/Proton, Wine/Bottles & community debate), NVIDIA/dual-booting, `Timeshift` snapshots, a First-10-Minutes dev checklist for Ubuntu, Fedora and Arch, and a 5-step troubleshooting playbook.
+6. **Appendix A:** The "Pro Enough" CLI Cheat Sheet, grouped by job (help, files, text, chaining, permissions, packages, processes, networking, services, archives, local AI, shortcuts).
 7. **Appendix B:** Generous A–Z Glossary of Technical Terms.
 8. **Appendix C:** Where to Learn More (O'Reilly & No Starch books, Hacker News, Techmeme, top Linux/engineering YouTubers, and interactive labs).
 

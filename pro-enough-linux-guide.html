@@ -322,6 +322,9 @@
       table { font-size: 9pt; page-break-inside: avoid; }
       .cheat-sheet table { font-size: 8.2pt; }
       .cheat-sheet th, .cheat-sheet td { padding: 0.28rem 0.5rem; }
+      .cheat-sheet h2 { font-size: 11pt; margin: 0.8rem 0 0.25rem; padding-bottom: 0.15rem; }
+      .cheat-sheet table { margin: 0.25rem 0 0.4rem; }
+      .cheat-sheet p { margin: 0.3rem 0; }
       td code { overflow-wrap: anywhere; }
       .callout, .diagram-box { page-break-inside: avoid; overflow: visible; }
       .footer-box { page-break-inside: avoid; break-inside: avoid; }
@@ -337,7 +340,7 @@
     </div>
 
     <header class="hero">
-      <span class="badge">Student &amp; New Engineer Handout · Edition 1.0</span>
+      <span class="badge">Student &amp; New Engineer Handout · Edition 1.1</span>
       <h1>The "Pro Enough" New User's Guide to Linux</h1>
       <p class="subtitle">
         You don't need to compile your own kernel or memorize 400 manual pages. You just need to be
@@ -399,8 +402,10 @@
         <tr><td><strong>Fedora</strong></td><td>Red Hat</td><td>Software engineers</td><td>Modern, up-to-date packages with strong stability; close cousin to RHEL.</td></tr>
         <tr><td><strong>Arch Linux</strong></td><td>Independent</td><td>Tinkerers &amp; learners</td><td>Rolling release + legendary Arch Wiki. DIY setup.</td></tr>
         <tr><td><strong>Rocky / AlmaLinux</strong></td><td>Red Hat</td><td>Enterprise servers</td><td>Free, binary-compatible clones of Red Hat Enterprise Linux (RHEL).</td></tr>
+        <tr><td><strong>Omarchy</strong></td><td>Arch</td><td>Keyboard-driven developers</td><td>Arch Linux fully pre-configured by DHH: tiling windows (Hyprland), matching themes, and a terminal-first setup, with no weekend of config files.</td></tr>
       </tbody>
     </table>
+    <p><em>Omarchy is really Arch Linux with an opinionated setup installed on top, rather than a distro built from scratch. It earns its spot because Arch with a tiling window manager used to mean weekends of hand-written config files; Omarchy's "omakase" ("leave it to the chef") approach ships all of it ready to go, including Neovim and launchers for AI coding agents.</em></p>
 
     <div class="callout tip">
       <strong class="label">Tip: Can't Decide?</strong>
@@ -413,14 +418,26 @@
       It's a zero-risk test drive—and a lifesaver for rescuing files off a machine whose main OS won't boot.
       (You can also run Linux in a Virtual Machine or via <strong>WSL2</strong> on Windows.)
     </p>
-
-    <h3>The "Chef's Tasting Menu": What Omarchy Brings to the Table</h3>
-    <p>
-      Historically, beginner distros felt basic while hardcore Arch + tiling window manager setups (like Hyprland) took weekends of config files.
-      <strong>Omarchy</strong> (created by DHH) takes an <em>"omakase"</em> ("leave it to the chef") approach: it packages Arch Linux and Hyprland into a
-      complete, heavily pre-configured, opinionated developer workstation out of the box—smooth window tiling, cohesive themes,
-      a terminal-and-Neovim-first workflow, and pre-wired launchers for modern AI coding agents with zero config rabbit hole.
-    </p>
+    <p><strong>Out of the box, a live session forgets everything.</strong> A standard live USB boots a read-only image, and everything you change (apps you install, files you save to the desktop, Wi-Fi passwords, settings) lives only in RAM and vanishes when you shut down. That's perfect for a test drive or a rescue. Save anything you want to keep to another drive or to cloud storage before you power off.</p>
+<p><strong>Want a stick that remembers? Give it a live, writable file system.</strong> A thumb drive doesn't have to be forgetful. There are two ways to do it:</p>
+<ul>
+<li><strong>Persistent live USB:</strong> the tool that writes the stick adds a second, writable partition, and the live system saves your changes there, so apps, files, and settings survive a reboot. Rufus and Ventoy (below) can set this up for Ubuntu- and Debian-based distros. It's handy for a portable toolkit, though it's slower and less robust than a real install.</li>
+<li><strong>Full install onto a USB drive:</strong> boot the live USB, run the normal installer, and pick a <em>second</em> USB drive (a fast USB SSD works best) as the install target. You get an ordinary, fully writable Linux system you can carry between computers. <em>(Watch the installer's boot loader setting so it lands on the USB drive, not your laptop's internal disk.)</em></li>
+</ul>
+<h3>Making the Stick: Rufus (and Friends)</h3>
+<p>On Windows, most engineers build live USBs with <strong>Rufus</strong> (<code>rufus.ie</code>), a small, free, open-source app that has been the go-to tool since 2011. There's nothing to install: download the <code>.exe</code>, run it (it asks for administrator rights), and:</p>
+<ol>
+<li>Pick your USB stick under <strong>Device</strong>.</li>
+<li>Click <strong>SELECT</strong> and choose the distro's <code>.iso</code>. The check-mark button next to it calculates the file's SHA-256 checksum, so you can compare it with the one on the distro's download page and know the download isn't corrupted.</li>
+<li>Want persistence? For Ubuntu- and Debian-based distros, set <strong>Persistent partition size</strong> above 0.</li>
+<li>Leave the partition settings Rufus picks from the ISO (usually <strong>GPT</strong> + <strong>UEFI</strong> for any modern PC; <strong>MBR</strong> is for old BIOS-only machines), and click <strong>START</strong>. If it asks about <strong>ISO Image mode</strong> vs. <strong>DD Image mode</strong>, take the recommended ISO mode, and try DD only if the stick won't boot.</li>
+</ol>
+<p>IT folks also use Rufus to make Windows 11 installers, with options to skip some of Windows setup's requirements, such as signing in with a Microsoft account.</p>
+<div class="callout caution">
+<strong class="label">Rufus Erases the Entire USB Drive</strong>
+Not just enough space for the ISO: everything on the stick. Back up anything on the stick first, and double-check the <strong>Device</strong> dropdown before you click START. (By default it only lists removable drives, which protects your internal disk.)
+</div>
+<p><strong>Not on Windows?</strong> Rufus is Windows-only. <strong>balenaEtcher</strong> is a simple point-and-click equivalent for Windows, macOS, and Linux, GNOME's <strong>Disks</strong> app can "Restore Disk Image" onto a stick, and <strong>Ventoy</strong> (Windows and Linux) turns one USB drive into a menu of as many ISOs as you copy onto it.</p>
 
     <div class="callout note">
       <strong class="label">Try It Yourself (2 mins)</strong>
@@ -517,6 +534,13 @@ grep -rn "TODO" /tmp/linux-play
 rm -rf /tmp/linux-play</code></pre>
     </div>
 
+    <h3>Stuck? Every Command Comes with Built-In Help</h3>
+    <p>Nobody memorizes every flag. Before you search the web, ask the command itself:</p>
+    <pre><code>ls --help      # Quick summary of a command's flags (almost every command supports it)
+man ls         # The full manual: Space/b to page, / to search, n for next match, q to quit
+man -k copy    # Don't know the command's name? Search every manual for a keyword
+tldr tar       # Community cheat sheet of real examples (install the "tldr" package first)</code></pre>
+
     <h2>7. Networking 101: Talking From One Machine to Another</h2>
     <ul>
       <li><strong>IP Addresses:</strong> Your machine's street address on a network (e.g., <code>192.168.1.42</code>). <code>127.0.0.1</code> (<code>localhost</code>) always means <em>this exact computer</em>. You'll also see longer <strong>IPv6</strong> addresses (like <code>2001:db8::42</code>); IPv6's localhost is <code>::1</code>.</li>
@@ -535,6 +559,10 @@ sudo nmcli con mod "Wired connection 1" \
   ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 \
   ipv4.dns "1.1.1.1 8.8.8.8" ipv4.method manual
 sudo nmcli con up "Wired connection 1"</code></pre>
+    <div class="callout tip">
+      <strong class="label">Tip: On a Home Network, a DHCP Reservation Is Usually Easier</strong>
+      Most home routers can "reserve" an address for a device (look for <em>DHCP reservation</em> or <em>static lease</em>; it's matched to the device's MAC address). The device keeps using normal, automatic DHCP, but always gets the same IP. Nothing to configure on the device, and no collision with an address the router hands someone else, a common problem when you pick a static IP inside the router's own DHCP range.
+    </div>
 
     <div class="callout tip">
       <strong class="label">Tip: The #1 "Works on My Laptop, Nobody Else Can Reach It" Bug</strong>
@@ -579,10 +607,12 @@ rsync -avz ./project/ alex@192.168.1.50:/home/alex/proj/</code></pre>
       <li><strong>Tutorials &amp; scripts assume it:</strong> Almost every setup snippet and deployment script is written for Bash.</li>
       <li><strong>Interactive + scripting in one:</strong> Commands you type live can be saved straight into a <code>.sh</code> script.</li>
     </ul>
-    <p>
-      <em>What about Zsh and Fish?</em> Zsh (default on macOS) and Fish offer awesome interactive polish—feel free to use them on your laptop,
-      just know Bash well enough to read and write scripts for servers.
-    </p>
+    <h3>What About Zsh and Fish? (And Why People Switch)</h3>
+    <ul>
+      <li><strong>Zsh:</strong> Very close to Bash, and the default on macOS. People switch for smarter Tab-completion (an arrow-key menu, plus command flags and Git branches), history shared across windows, typo correction, and a huge plugin ecosystem (often via <em>Oh My Zsh</em>) with prompts that show your Git branch. Almost all Bash commands work in it.</li>
+      <li><strong>Fish:</strong> Polished with zero setup. Commands turn red as you type if they don't exist, a gray suggestion from your history appears as you type (press <code>→</code> to accept), and completions come from man pages automatically. The trade-off: its scripting syntax is deliberately different, so Bash scripts and pasted snippets don't always work.</li>
+    </ul>
+    <p><strong>Why it matters:</strong> your shell is the tool you'll use more than any other, so small conveniences add up to hours. The catch is that servers and scripts almost always speak Bash, so learn Bash well enough to read and write scripts.</p>
     <div class="callout note">
       <strong class="label">Try It Yourself (1 min)</strong>
       <pre><code>ps -p $$       # The shell running right now
@@ -645,6 +675,12 @@ cat /etc/shells</code></pre>
         </tr>
       </tbody>
     </table>
+    <h3>Real-World Examples</h3>
+    <ul>
+      <li><strong>VM:</strong> You need to test your app on Windows 11 or an older Ubuntu release without buying another computer. (Most cloud servers you rent from AWS, Azure, or Google Cloud are VMs on someone else's hardware.)</li>
+      <li><strong>Container:</strong> Your project needs PostgreSQL. Instead of installing it on your laptop, <code>docker run -e POSTGRES_PASSWORD=dev -p 127.0.0.1:5432:5432 postgres:17</code> gives you one in seconds, and deleting the container leaves your machine clean.</li>
+      <li><strong>Kubernetes:</strong> A food-delivery app runs 5 copies of its ordering service at 3 PM and 50 during the Friday dinner rush, adding and removing copies automatically. Early on you'll usually <em>deploy to</em> a cluster a platform team runs, rather than build one.</li>
+    </ul>
 
     <div class="callout note">
       <strong class="label">Try It Yourself (3 mins)</strong>
@@ -660,137 +696,473 @@ docker ps -a          # Yours already cleaned itself up</code></pre>
       Adding yourself to the <code>docker</code> group skips <code>sudo</code>, but anyone in it can effectively become <code>root</code>. Fine on your own laptop—don't hand it out on shared servers. (<strong>Podman</strong> runs "rootless" by default.)
     </div>
 
-    <div class="part-header">Part 3: Leveling Up — 17 More Essentials</div>
+    <h3>Linux's Built-In VM Engine: QEMU + KVM</h3>
+    <p>You don't need VirtualBox to run VMs on Linux. The kernel includes <strong>KVM</strong>, which lets a VM run directly on your CPU at near-native speed, and <strong>QEMU</strong> builds the virtual computer around it (disks, network card, screen). Together they power much of the cloud, and UTM on the Mac is built on QEMU too. QEMU can even <strong>emulate a different CPU</strong>, so you can boot an ARM Raspberry Pi image on an Intel or AMD laptop (slowly, but faithfully).</p>
+    <pre><code>sudo apt install virt-manager      # Point-and-click VM manager built on QEMU/KVM (dnf/pacman have it too)
+quickget ubuntu 24.04              # Quickemu: downloads an OS and writes a ready-made VM config...
+quickemu --vm ubuntu-24.04.conf    # ...then boots it with sensible defaults</code></pre>
+    <p><em>VMs painfully slow? <code>lsmod | grep kvm</code> should list <code>kvm_intel</code> or <code>kvm_amd</code>. If it prints nothing, enable VT-x / AMD-V ("SVM") in your BIOS/UEFI settings.</em></p>
 
-    <h2>11. File Permissions &amp; Ownership (<code>chmod</code>, <code>chown</code>)</h2>
-    <p><code>ls -l</code> shows permissions like <code>-rwxr-xr-x</code>: <strong>Owner</strong>, <strong>Group</strong>, <strong>Everyone Else</strong> (<code>r</code>=read, <code>w</code>=write, <code>x</code>=execute).</p>
-    <p><strong>The magic numbers:</strong> one digit each for Owner / Group / Everyone, where <code>r</code>=4, <code>w</code>=2, <code>x</code>=1. So <code>755</code> = <code>rwxr-xr-x</code> (scripts), <code>644</code> = <code>rw-r--r--</code> (normal files), <code>600</code> = <code>rw-------</code> (SSH keys &amp; secrets).</p>
-    <pre><code># Make a script executable (fixes "Permission denied")
-chmod +x deploy.sh
+    <div class="part-header">Part 3: Leveling Up — 15 More Essentials</div>
 
-# Owner read/write only (SSH refuses keys others can read)
-chmod 600 ~/.ssh/id_ed25519
-
-# Change file/folder owner and group
-sudo chown alex:alex app/</code></pre>
-    <div class="callout note">
-      <strong class="label">Try It Yourself (1 min)</strong>
-      <pre><code>echo 'echo "I ran!"' &gt; /tmp/hi.sh
-/tmp/hi.sh                 # "Permission denied"
+<p>Now that you've got the foundations, shells, and containers under your belt, Part 3 comes in two halves. <strong>Sections 11–17 fill your toolbelt</strong> with the everyday skills you'll use on any Linux machine. <strong>Sections 18–25 put those tools to work together</strong> on a real server, one problem at a time, the way you'll actually meet them on the job.</p>
+<h2>11. File Permissions &amp; Ownership (<code>chmod</code>, <code>chown</code>)</h2>
+<p>Every file and folder has an <strong>owner</strong>, a <strong>group</strong>, and a set of permissions. Run <code>ls -l</code> and you'll see lines like this:</p>
+<pre><code>-rwxr-xr-x 1 alex devs 1204 Dec  1 09:30 deploy.sh</code></pre>
+<p>Here's how to read the parts that matter:</p>
+<table>
+<thead>
+<tr>
+<th><code>-</code></th>
+<th><code>rwx</code></th>
+<th><code>r-x</code></th>
+<th><code>r-x</code></th>
+<th><code>alex</code></th>
+<th><code>devs</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type: <code>-</code> file, <code>d</code> directory, <code>l</code> symlink</td>
+<td><strong>Owner's</strong> permissions</td>
+<td><strong>Group's</strong> permissions</td>
+<td><strong>Everyone else's</strong> permissions</td>
+<td>The owner</td>
+<td>The group</td>
+</tr>
+</tbody>
+</table>
+<h3>What <code>r</code>, <code>w</code>, and <code>x</code> Actually Mean</h3>
+<p>The same letters mean slightly different things on files and folders, and the folder column is where most "Permission denied" mysteries come from:</p>
+<table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>On a File</th>
+<th>On a Directory (Folder)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r</code> (read)</td>
+<td>Open and read its contents</td>
+<td>List the names inside it (<code>ls</code>)</td>
+</tr>
+<tr>
+<td><code>w</code> (write)</td>
+<td>Change or empty its contents</td>
+<td>Create, delete, or rename files inside it</td>
+</tr>
+<tr>
+<td><code>x</code> (execute)</td>
+<td>Run it as a program or script</td>
+<td>Enter it (<code>cd</code>) and reach the files inside</td>
+</tr>
+</tbody>
+</table>
+<p><em>(That last row is why <code>chmod -R 644</code> on a folder breaks it: folders need <code>x</code> to be entered at all.)</em></p>
+<h3>Decoding the Magic Numbers (<code>755</code>, <code>644</code>, <code>600</code>)</h3>
+<p>You'll constantly see permissions written as three digits, one each for Owner, Group, and Everyone Else. Each digit is just a sum: <strong><code>r</code> = 4, <code>w</code> = 2, <code>x</code> = 1.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Letters</th>
+<th>Means</th>
+<th>Typical Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>755</code></td>
+<td><code>rwxr-xr-x</code></td>
+<td>Owner does everything; others read &amp; run</td>
+<td>Scripts, program folders</td>
+</tr>
+<tr>
+<td><code>644</code></td>
+<td><code>rw-r--r--</code></td>
+<td>Owner edits; others read</td>
+<td>Normal files</td>
+</tr>
+<tr>
+<td><code>600</code></td>
+<td><code>rw-------</code></td>
+<td>Owner only; nobody else sees it</td>
+<td>SSH keys, secrets</td>
+</tr>
+<tr>
+<td><code>700</code></td>
+<td><code>rwx------</code></td>
+<td>Owner only, including entering</td>
+<td><code>~/.ssh</code> folder, private scripts</td>
+</tr>
+</tbody>
+</table>
+<pre><code>chmod +x deploy.sh          # Make a script executable (fixes &quot;Permission denied&quot;!)
+chmod 600 ~/.ssh/id_ed25519 # Private: only owner can read/write (SSH refuses keys others can read)
+sudo chown alex:alex app/   # Change owner and group of a file/folder</code></pre>
+<div class="callout note">
+<strong class="label">Try It Yourself (1 min)</strong>
+<pre><code>echo 'echo &quot;I ran!&quot;' &gt; /tmp/hi.sh
+/tmp/hi.sh                 # &quot;Permission denied&quot;: not executable yet
 chmod 755 /tmp/hi.sh &amp;&amp; ls -l /tmp/hi.sh &amp;&amp; /tmp/hi.sh</code></pre>
-    </div>
+</div>
+<h2>12. Package Managers (<code>apt</code>, <code>dnf</code>, <code>pacman</code>)</h2>
+<p>On Linux, you almost never download random <code>.exe</code> installers from websites. Your distro's <strong>package manager</strong> installs verified software from its official repositories, pulls in everything that software depends on, and later updates <em>all of it</em> with one command. It's the right tool for command-line tools, libraries, compilers, and servers.</p>
+<p>The commands differ by distro family, but the ideas are identical:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Ubuntu / Debian / Mint</th>
+<th>Fedora / RHEL</th>
+<th>Arch / Omarchy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Refresh the package list</td>
+<td><code>sudo apt update</code></td>
+<td><em>(automatic)</em></td>
+<td><em>(part of <code>-Syu</code> below)</em></td>
+</tr>
+<tr>
+<td>Update everything</td>
+<td><code>sudo apt upgrade</code></td>
+<td><code>sudo dnf upgrade</code></td>
+<td><code>sudo pacman -Syu</code></td>
+</tr>
+<tr>
+<td>Install</td>
+<td><code>sudo apt install git</code></td>
+<td><code>sudo dnf install git</code></td>
+<td><code>sudo pacman -S git</code></td>
+</tr>
+<tr>
+<td>Search</td>
+<td><code>apt search ripgrep</code></td>
+<td><code>dnf search ripgrep</code></td>
+<td><code>pacman -Ss ripgrep</code></td>
+</tr>
+<tr>
+<td>Remove</td>
+<td><code>sudo apt remove git</code></td>
+<td><code>sudo dnf remove git</code></td>
+<td><code>sudo pacman -R git</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>(On Arch, never refresh with <code>pacman -Sy</code> alone and then install something: that "partial upgrade" can break your system. Run <code>sudo pacman -Syu</code> first; Arch expects everything to move forward together.)</em></p>
+<p>For <strong>desktop GUI apps</strong> (Discord, Spotify, OBS), a second, distro-independent system called <strong>Flatpak</strong> usually serves you better. It works differently enough to get its own explanation in Section 31.</p>
+<h2>13. Pipes, Redirection &amp; Chaining (<code>|</code>, <code>&gt;</code>, <code>2&gt;&amp;1</code>, <code>&amp;&amp;</code>)</h2>
+<p>Every Linux command has three streams: <strong>stdin</strong> (input, stream 0), <strong>stdout</strong> (normal output, stream 1), and <strong>stderr</strong> (errors, stream 2). You can redirect them or chain commands together:</p>
+<pre><code>ls -la &gt; files.txt                 # Write output to a file (overwrites!)
+echo &quot;new line&quot; &gt;&gt; notes.txt       # Append output to the end of a file
+cat server.log | grep ERROR | wc -l # Pipe: count how many lines contain &quot;ERROR&quot;
 
-    <h2>12. Package Managers (<code>apt</code>, <code>dnf</code>, <code>pacman</code>, Flatpak)</h2>
-    <pre><code>sudo apt update &amp;&amp; sudo apt install git curl ripgrep   # Ubuntu / Debian
-sudo dnf install git curl ripgrep                      # Fedora
-sudo pacman -S git curl ripgrep                        # Arch / Omarchy</code></pre>
-
-    <h2>13. Pipes, Redirection &amp; Chaining (<code>|</code>, <code>&gt;</code>, <code>2&gt;&amp;1</code>, <code>&amp;&amp;</code>)</h2>
-    <p>Every command has three streams: <strong>stdin</strong> (0), <strong>stdout</strong> (1), and <strong>stderr</strong> (2, errors).</p>
-    <pre><code>ls -la &gt; files.txt                   # Write output to file (overwrites)
-echo "new line" &gt;&gt; notes.txt         # Append output to end of file
-cat server.log | grep ERROR | wc -l  # Chain commands: count lines with ERROR
-./build.sh &gt; build.log 2&gt;&amp;1          # Output AND errors into the same file
-find / -name "*.conf" 2&gt;/dev/null    # Throw away "Permission denied" noise</code></pre>
-    <p><strong>Exit codes:</strong> every command reports <code>0</code> for success or non-zero for failure (see it with <code>echo $?</code>). <code>a &amp;&amp; b</code> runs <code>b</code> only if <code>a</code> succeeded; <code>a || b</code> runs <code>b</code> only if <code>a</code> failed.</p>
-    <p><strong>Quotes &amp; spaces:</strong> <code>rm My Notes.txt</code> tries to delete <em>two</em> files. Use <code>rm "My Notes.txt"</code>. Double quotes fill in variables (<code>"Hi $USER"</code> → <code>Hi alex</code>); single quotes keep text literal (<code>'Hi $USER'</code>).</p>
-    <pre><code>less /var/log/syslog   # Scroll a big file (/ to search, q to quit)
-head -n 20 data.csv    # First 20 lines
-tail -f app.log        # FOLLOW a log live as lines are written (Ctrl+C to stop)</code></pre>
-    <div class="callout note">
-      <strong class="label">Try It Yourself (2 mins)</strong>
-      <pre><code>ls /nope; echo "exit code: $?"          # Non-zero: it failed
-ls /tmp &gt; /dev/null &amp;&amp; echo "worked!"   # &amp;&amp; only fires on success</code></pre>
-    </div>
-
-    <h2>14. Process Management (<code>ps</code>, <code>htop</code>, <code>kill</code>)</h2>
-    <pre><code>pgrep -a python          # Find running Python processes and their PIDs
-htop                     # Live interactive CPU/RAM/process dashboard
-kill 12345               # Ask PID 12345 to stop (kill -9 to force-kill)</code></pre>
-    <p><code>Ctrl+C</code> stops the foreground program; <code>Ctrl+Z</code> pauses it (<code>bg</code> / <code>fg</code> to resume).
-    <strong>Speed tricks:</strong> <code>Tab</code> autocompletes (use it constantly!), <code>Ctrl+R</code> searches history, <code>Ctrl+A</code>/<code>Ctrl+E</code> jump to line start/end, <code>sudo !!</code> re-runs your last command with <code>sudo</code>, and <code>which python3</code> shows which program actually runs.</p>
-
-    <h2>15. Environment Variables &amp; Your <code>PATH</code></h2>
-    <p><code>$PATH</code> tells Linux where to look for commands. Save permanent variables and shortcuts (<code>alias gs="git status"</code>) in <code>~/.bashrc</code>.</p>
-    <pre><code>echo $PATH
-export PATH="$HOME/.local/bin:$PATH"
-source ~/.bashrc</code></pre>
-
-    <h2>16. Terminal Text Editors (<code>nano</code> &amp; <code>vim</code>/<code>neovim</code>)</h2>
-    <p>
-      Start with <strong><code>nano</code></strong> (shortcuts shown at bottom: <code>Ctrl+O</code> save, <code>Ctrl+X</code> exit).
-      Learn 4 survival moves in <strong><code>vim</code></strong> (it's on every server): <code>i</code> to type, <code>Esc</code> to exit insert mode,
-      <code>:wq</code> to save &amp; quit, and <code>:q!</code> to quit without saving.
-    </p>
-
-    <h2>17. SSH Keys &amp; <code>~/.ssh/config</code></h2>
-    <pre><code>ssh-keygen -t ed25519 -C "alex@example.com"   # Generate a keypair
-ssh-copy-id alex@192.168.1.50                 # Install public key on server</code></pre>
-    <p>Add a shortcut to <code>~/.ssh/config</code> so <code>ssh prod</code> replaces <code>ssh alex@192.168.1.50 -p 2222</code>:</p>
-    <pre><code>Host prod
+./build.sh &gt; build.log 2&gt;&amp;1        # Send output AND errors (2) to the same place as stdout (&amp;1)
+find / -name &quot;*.conf&quot; 2&gt;/dev/null  # Throw away the &quot;Permission denied&quot; noise into the black hole</code></pre>
+<h3>Exit Codes: How Commands Say "It Worked"</h3>
+<p>Every command quietly reports back a number when it finishes: <strong><code>0</code> means success</strong>, anything else means something failed. You rarely see it, but you can check the last one with <code>echo $?</code>. The next three operators all decide what to do based on that number.</p>
+<h3><code>&amp;&amp;</code>: "And Then, Only If That Worked"</h3>
+<p><code>&amp;&amp;</code> runs the second command <strong>only if the first one succeeded</strong>. It's the single most useful way to chain commands, because a failure stops the chain instead of barrelling ahead:</p>
+<pre><code>sudo apt update &amp;&amp; sudo apt upgrade   # Don't upgrade from a stale package list
+mkdir -p build &amp;&amp; cd build            # Only cd if the folder now exists
+make &amp;&amp; ./run-tests                   # Only run the tests if the build compiled</code></pre>
+<h3><code>||</code> and <code>;</code>: "Otherwise" and "Regardless"</h3>
+<pre><code>ping -c 1 web1 || echo &quot;web1 is down!&quot;   # || runs the 2nd ONLY if the 1st FAILED
+cd /tmp ; ls                             # ;  runs the 2nd no matter what happened</code></pre>
+<p><em>(Prefer <code>&amp;&amp;</code> over <code>;</code> when the second command only makes sense after the first worked. <code>cd wrong-folder ; rm -rf *</code> is how people delete the wrong files.)</em></p>
+<h3>Quotes, Spaces &amp; Escaping (The Classic Beginner Trap)</h3>
+<p>The shell splits commands on spaces and treats some characters (<code>$</code>, <code>*</code>, <code>!</code>, quotes) as special. Quotes and backslashes are how you say "I mean this literally":</p>
+<pre><code>rm My Notes.txt            # WRONG: tries to delete two files, &quot;My&quot; and &quot;Notes.txt&quot;
+rm &quot;My Notes.txt&quot;          # Quotes keep it as one filename
+rm My\ Notes.txt           # A backslash &quot;escapes&quot; the next character (Tab-completion does this for you)
+echo &quot;Hello $USER&quot;         # Double quotes: variables ARE filled in  -&gt; Hello alex
+echo 'Hello $USER'         # Single quotes: everything is literal   -&gt; Hello $USER
+echo &quot;That costs \$5&quot;      # Escape a single special character      -&gt; That costs $5</code></pre>
+<h3>Watching &amp; Paging Through Text (<code>less</code>, <code>head</code>, <code>tail -f</code>)</h3>
+<pre><code>less /var/log/syslog       # Scroll a big file (/ to search, q to quit)
+head -n 20 data.csv        # First 20 lines
+tail -n 50 app.log         # Last 50 lines
+tail -f app.log            # FOLLOW the file live as new lines are written (Ctrl+C to stop)</code></pre>
+<p><em>(<code>tail -f</code> in one terminal while you poke your app in another is one of the most useful debugging habits there is.)</em></p>
+<div class="callout note">
+<strong class="label">Try It Yourself (2 mins)</strong>
+<pre><code>ls /nope; echo &quot;exit code: $?&quot;          # Non-zero: it failed
+ls /tmp &gt; /dev/null &amp;&amp; echo &quot;worked!&quot;   # &amp;&amp; only fires on success
+ls /nope || echo &quot;fallback ran&quot;         # || only fires on failure</code></pre>
+</div>
+<h2>14. Process Management (<code>ps</code>, <code>top</code>/<code>htop</code>, <code>kill</code>)</h2>
+<p>Every running program is a <strong>process</strong> with a numeric <strong>PID</strong> (Process ID).</p>
+<pre><code>ps aux                     # Every running process with its PID
+pgrep -a python            # Find running Python processes and their PIDs
+htop                       # Interactive live dashboard of CPU, RAM, and processes
+kill 12345                 # Ask process 12345 politely to shut down (sends SIGTERM)
+kill -9 12345              # Force-kill immediately (SIGKILL — last resort!)</code></pre>
+<p><em>(Tip: Press <code>Ctrl+C</code> in the terminal to stop whatever is currently running in the foreground. <code>Ctrl+Z</code> pauses it instead; type <code>bg</code> to keep it running in the background or <code>fg</code> to bring it back.)</em></p>
+<h3>Terminal Speed Tricks</h3>
+<ul>
+<li><strong><code>Tab</code></strong> — Autocomplete commands and file paths. Press it twice to see all options. Use it constantly!</li>
+<li><strong><code>Ctrl+R</code></strong> — Search your command history as you type.</li>
+<li><strong><code>↑</code> / <code>history</code></strong> — Scroll back through (or list) past commands.</li>
+<li><strong><code>Ctrl+A</code> / <code>Ctrl+E</code></strong> — Jump to the start / end of the line.</li>
+<li><strong><code>sudo !!</code></strong> — Re-run your last command with <code>sudo</code> (for when you forgot).</li>
+<li><strong><code>which python3</code></strong> — Show exactly which program runs when you type a command.</li>
+</ul>
+<h2>15. Environment Variables, Aliases &amp; Your <code>~/.bashrc</code></h2>
+<p>When you type <code>python3</code>, how does Linux know where to find it? It checks the directories listed in your <strong><code>$PATH</code></strong> environment variable.</p>
+<pre><code>echo $PATH                                # See where your shell looks for commands
+export API_ENV=&quot;staging&quot;                  # Set an environment variable for this session
+export PATH=&quot;$HOME/.local/bin:$PATH&quot;      # Add your own bin folder to PATH</code></pre>
+<h3>Aliases: Your Own Shortcuts</h3>
+<p>An <strong>alias</strong> is a nickname for a longer command. Type it at the prompt to try one out:</p>
+<pre><code>alias gs=&quot;git status&quot;            # Now &quot;gs&quot; runs &quot;git status&quot;
+alias ll=&quot;ls -lah&quot;               # Long list, hidden files, human-readable sizes
+alias update=&quot;sudo apt update &amp;&amp; sudo apt upgrade&quot;   # One word, two steps (&amp;&amp; from Section 13)
+alias                            # List every alias you have
+type ll                          # Ask the shell what &quot;ll&quot; really is
+unalias ll                       # Remove one</code></pre>
+<p>Aliases are just text swaps, so they can't take arguments in the middle. For that, write a tiny <strong>function</strong> instead:</p>
+<pre><code>mkcd() { mkdir -p &quot;$1&quot; &amp;&amp; cd &quot;$1&quot;; }   # &quot;mkcd projects/demo&quot; makes the folder AND enters it</code></pre>
+<h3>Making It Stick: <code>~/.bashrc</code></h3>
+<p>Everything above disappears when you close the terminal. To keep it, put it in <strong><code>~/.bashrc</code></strong>, a script Bash runs every time it opens an interactive terminal (Zsh users: <code>~/.zshrc</code>).</p>
+<pre><code>cp ~/.bashrc ~/.bashrc.bak      # 1. Back it up first (a typo here can break every new terminal)
+nano ~/.bashrc                  # 2. Add your export, alias, and function lines at the bottom
+source ~/.bashrc                # 3. Reload it in the current terminal (new terminals load it automatically)</code></pre>
+<p><em>(You'll also meet <code>~/.bash_profile</code> or <code>~/.profile</code>, which run once at <strong>login</strong>, such as when you SSH in. Most distros have them load <code>~/.bashrc</code> too, so <code>~/.bashrc</code> is the right home for your personal setup.)</em></p>
+<h2>16. Terminal Text Editors (<code>nano</code> &amp; <code>vim</code>/<code>neovim</code>)</h2>
+<p>When you're SSH'd into a server and need to fix a config file, VS Code isn't there.</p>
+<ul>
+<li><strong>Day 1 — <code>nano</code>:</strong> Friendly, shows shortcuts right at the bottom (<code>Ctrl+O</code> to save, <code>Ctrl+X</code> to exit).</li>
+<li><strong>For Life — <code>vim</code> / <code>neovim</code>:</strong> Installed on practically every server on Earth. Learn 4 survival commands: press <code>i</code> to type (Insert mode), <code>Esc</code> to leave Insert mode, <code>:wq</code> to save &amp; quit, and <strong><code>:q!</code> to quit without saving</strong> (yes, everyone gets trapped in Vim at least once!).</li>
+</ul>
+<h3>Why Do So Many Veteran Engineers Swear by <code>vi</code>?</h3>
+<p><code>vi</code> (and its modern descendants Vim and Neovim) looks hostile at first. Ask an engineer who's used it for twenty years why they stay, and you'll hear some version of these:</p>
+<ul>
+<li><strong>It's always there.</strong> A <code>vi</code> is part of the POSIX standard for Unix-like systems, so it's on nearly every server, container, router, and rescue disk, often when nothing else is. Learning it once means you're never without an editor.</li>
+<li><strong>Editing becomes a language.</strong> In Normal mode, keys are <em>verbs</em> and <em>motions</em> you combine: <code>d</code> (delete) + <code>w</code> (word) deletes a word, <code>c</code> (change) + <code>i"</code> (inside quotes) rewrites whatever is between quotes, and <code>.</code> repeats your last change. Once it clicks, you describe edits instead of clicking and dragging.</li>
+<li><strong>Your hands never leave the keyboard.</strong> No reaching for the mouse or arrow keys means less friction for people who edit text all day.</li>
+<li><strong>It works over the worst connections.</strong> <code>vi</code> was designed in the 1970s for slow terminals, so it stays responsive over a laggy SSH session where heavier editors stutter.</li>
+<li><strong>The skills travel.</strong> "Vim mode" exists in VS Code, JetBrains IDEs, Zed, Obsidian, and even your shell (<code>set -o vi</code>), so the muscle memory pays off everywhere.</li>
+</ul>
+<p><strong>The Pro Enough take:</strong> you don't need to <em>switch</em> to Vim, but learning enough to fix a config file on a server is worth an afternoon. Run <code>vimtutor</code> (it's built in) for a friendly 30-minute lesson.</p>
+<h2>17. SSH Keys &amp; <code>~/.ssh/config</code></h2>
+<p>Typing passwords every time you <code>ssh</code> or <code>git push</code> is slow and less secure. Generate a cryptographic keypair once:</p>
+<pre><code>ssh-keygen -t ed25519 -C &quot;alex@example.com&quot;     # Creates private + public key in ~/.ssh/
+ssh-copy-id alex@192.168.1.50                   # Copies your public key to a server</code></pre>
+<p>Then add a shortcut in <code>~/.ssh/config</code> so <code>ssh prod</code> replaces <code>ssh alex@192.168.1.50 -p 2222</code>:</p>
+<pre><code>Host prod
     HostName 192.168.1.50
     User alex
     Port 2222</code></pre>
-    <p><strong>Lock the front door:</strong> once key login works, set <code>PasswordAuthentication no</code> in the server's <code>/etc/ssh/sshd_config</code> and run <code>sudo systemctl restart ssh</code> (<code>sshd</code> on Fedora/RHEL). Keep your current session open and test a new login before logging out!</p>
+<h3>Lock the Front Door: Turn Off Password Logins</h3>
+<p>Remember the bots guessing passwords 24/7? Once your key login works, tell the <strong>server</strong> to stop accepting passwords entirely. On the server, edit <code>/etc/ssh/sshd_config</code> (with <code>sudo</code>) and set:</p>
+<pre><code>PasswordAuthentication no</code></pre>
+<p>Then run <code>sudo systemctl restart ssh</code> (it's called <code>sshd</code> on Fedora/RHEL). <strong>Keep your current session open and test a new login in a second terminal before you log out</strong>, so a typo can't lock you out.</p>
+<hr />
+<h2>Running a Real Server: Tools That Work Together (Sections 18–25)</h2>
+<p>Here's a situation you'll meet early in your career: someone hands you a fresh <strong>Ubuntu cloud server</strong> (we'll call it <code>web1</code>) and asks you to put a small website on it and keep it running. The next eight sections walk through that job in order. Each one starts with a <strong>problem</strong>, shows the commands and <strong>what you'll see</strong>, and points out <strong>which tools team up</strong>.</p>
+<p><em>(Outputs below are trimmed examples; your numbers and names will differ.)</em></p>
+<h2>18. Stay Connected: <code>tmux</code></h2>
+<p><strong>The problem:</strong> You SSH into <code>web1</code> (Section 17) and start a 20-minute install. Your Wi-Fi blinks, the SSH connection drops, and the install dies with it, because closing a terminal kills everything running inside it.</p>
+<p><strong>The fix:</strong> <code>tmux</code> runs your terminal session <em>on the server</em>, so it keeps going when you disconnect, and you can reattach from anywhere.</p>
+<pre><code>ssh web1                  # Log in (using the ~/.ssh/config shortcut)
+tmux new -s work          # Start a named session; run your long job inside it
+# Press Ctrl+B, then d    # &quot;Detach&quot;: leave it running and drop back to plain SSH
+tmux ls                   # Later (even from another computer): what's running?
+tmux attach -t work       # Jump back in exactly where you left off</code></pre>
+<pre><code>$ tmux ls
+work: 1 windows (created Tue Dec  1 09:12:44 2026)</code></pre>
+<p><strong>Works with:</strong> SSH (Section 17) to get in, and <code>tail -f</code> (Section 13) in a split pane to watch logs while you work. <code>Ctrl+B</code> then <code>%</code> splits the window side by side; <code>Ctrl+B</code> then an arrow key moves between panes.</p>
+<h2>19. Run It as a Service: <code>systemctl</code> &amp; <code>journalctl</code></h2>
+<p><strong>The problem:</strong> You've installed a web server (<code>sudo apt install nginx</code>, Section 12). Now it has to start on its own, restart if it crashes, come back after a reboot, and tell you what went wrong when it fails. You don't want to babysit a terminal for that.</p>
+<p><strong>The fix:</strong> Background programs (web servers, databases, Docker, SSH itself) are <strong>services</strong>, managed by <strong><code>systemd</code></strong>. You talk to it with <code>systemctl</code>, and read its logs with <code>journalctl</code>.</p>
+<pre><code>sudo systemctl enable --now nginx   # Start it now AND on every boot
+systemctl status nginx              # Is it running? Since when? Any recent errors?</code></pre>
+<pre><code>● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-01 09:14:02 UTC; 3min ago
+   Main PID: 2210 (nginx)</code></pre>
+<p><strong>Read it like this:</strong> <code>enabled</code> means it starts at boot; <code>active (running)</code> means it's up right now. If you see <code>failed</code> in red instead, the last few log lines are printed right underneath.</p>
+<p>Changing a config file is where things usually break, so test before you apply:</p>
+<pre><code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx   # Only reload if the config test passes (&amp;&amp;, Section 13)
+journalctl -u nginx -n 50                      # The last 50 log lines for this service
+journalctl -u nginx -f                         # Follow its logs live, like tail -f
+journalctl -u nginx --since &quot;10 min ago&quot;       # Just the recent stuff</code></pre>
+<p><em>(<code>restart</code> stops and starts the service; <code>reload</code> asks it to re-read its config without dropping visitors, when the service supports it.)</em></p>
+<p><strong>Works with:</strong> <code>&amp;&amp;</code> to make "test, then reload" one safe step, and the logs are your first stop in the "Something Broke" playbook (Section 36).</p>
+<h2>20. Can Anyone Reach It? <code>ss</code>, <code>curl</code> &amp; <code>ufw</code></h2>
+<p><strong>The problem:</strong> <code>systemctl</code> says nginx is running, but your browser can't load the site. Is it listening? On the right address? Is a firewall in the way? Check from the inside out.</p>
+<p><strong>Step 1 — Is something listening on the port?</strong> <code>ss</code> lists every open port and the process behind it:</p>
+<pre><code>sudo ss -tulpn | grep :80</code></pre>
+<pre><code>tcp   LISTEN 0   511   0.0.0.0:80   0.0.0.0:*   users:((&quot;nginx&quot;,pid=2210,fd=6))</code></pre>
+<p><code>0.0.0.0:80</code> means "port 80 on every network interface," so other machines can reach it. If it said <code>127.0.0.1:80</code>, only the server itself could (the <code>0.0.0.0</code> tip from Section 7). If your app fails with <em>"Address already in use,"</em> this same command shows who already owns the port.</p>
+<p><strong>Step 2 — Does it answer from the server itself?</strong> <code>curl</code> makes web requests from the terminal; <code>-I</code> fetches just the response headers:</p>
+<pre><code>curl -I http://localhost</code></pre>
+<pre><code>HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Content-Type: text/html</code></pre>
+<p><strong>Step 3 — Does it answer from outside?</strong> Run <code>curl -I http://web1</code> from your laptop. If Step 2 works but Step 3 hangs, a <strong>firewall</strong> is the usual suspect. On Ubuntu, <code>ufw</code> (Uncomplicated Firewall) manages it:</p>
+<pre><code>sudo ufw allow OpenSSH        # ALWAYS allow SSH first, or enabling the firewall can lock you out
+sudo ufw allow 80,443/tcp     # Allow HTTP and HTTPS
+sudo ufw enable
+sudo ufw status               # Confirm the rules</code></pre>
+<p><em>(Cloud servers often have a second firewall in the provider's web console, sometimes called a "security group." If <code>ufw</code> is open and it still hangs, check there. Fedora and RHEL use <strong><code>firewalld</code></strong> instead of <code>ufw</code>: <code>sudo firewall-cmd --add-service=http --permanent</code>.)</em></p>
+<div class="callout caution">
+<strong class="label">Docker skips the line.</strong>
+Ports you publish with <code>docker run -p</code> <strong>bypass <code>ufw</code> rules entirely</strong>, so a database you thought was blocked can be wide open to the internet. Publish to <code>127.0.0.1:5432:5432</code> when only the server itself needs it.
+</div>
+<p><code>curl</code> is just as handy for APIs, especially paired with <code>jq</code> (Section 28) to pick fields out of the JSON:</p>
+<pre><code>curl -s https://api.github.com/users/torvalds | jq '{name, public_repos}'</code></pre>
+<p><strong>Works with:</strong> <code>systemctl</code> (is the service up?), <code>ss</code> (is it listening?), <code>curl</code> (does it answer?), and <code>ufw</code> (can traffic get in?). Checking them in that order finds most "site is down" problems in minutes.</p>
+<h2>21. Is the Machine Healthy? <code>df</code>, <code>du</code> &amp; <code>free</code></h2>
+<p><strong>The problem:</strong> A week later, the site starts throwing errors and the logs say <em>"No space left on device."</em> Or everything gets slow. Half of all "mystery" server failures are a full disk or exhausted memory.</p>
+<p><strong>Step 1 — Which disk is full?</strong></p>
+<pre><code>df -h          # -h = human-readable sizes</code></pre>
+<pre><code>Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        25G   24G  1.0G  96% /</code></pre>
+<p><strong>Step 2 — What's eating it?</strong> <code>du</code> measures folders. Sort the results so the biggest land at the bottom:</p>
+<pre><code>sudo du -xh /var --max-depth=1 | sort -h | tail -5</code></pre>
+<pre><code>180M    /var/cache
+1.1G    /var/lib
+19G     /var/log
+21G     /var</code></pre>
+<p>Logs are a classic culprit. <code>journalctl</code> can trim its own: <code>sudo journalctl --vacuum-size=200M</code>. <em>(For a friendlier way to explore, install <code>ncdu</code>: an interactive <code>du</code> you can drill into with the arrow keys.)</em></p>
+<p><strong>Step 3 — Is it memory instead?</strong></p>
+<pre><code>free -h</code></pre>
+<pre><code>               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       1.2Gi       310Mi        12Mi       2.3Gi       2.4Gi
+Swap:          2.0Gi          0B       2.0Gi</code></pre>
+<p><strong>Read the <code>available</code> column, not <code>free</code>.</strong> Linux deliberately fills spare RAM with cache (<code>buff/cache</code>) and hands it back the moment a program needs it, so a small "free" number is normal. Low <code>available</code> plus heavily used swap means you're truly out of memory; <code>htop</code> (Section 14) shows which process is hogging it.</p>
+<p><strong>Works with:</strong> <code>journalctl</code> (logs filling the disk), <code>htop</code> (which process is using RAM), and the backup script in the next section (old backups are the <em>other</em> classic disk-filler).</p>
+<h2>22. Automate a Backup: Bash Scripts &amp; <code>tar</code></h2>
+<p><strong>The problem:</strong> Your site's files live in <code>/var/www</code>. If someone deletes them by accident, you need yesterday's copy. Doing that by hand every day won't last, and it's exactly the kind of job you should only ever type out once.</p>
+<p><strong>The fix:</strong> a short <strong>Bash script</strong> that bundles the folder into one compressed <strong>tarball</strong> with <code>tar</code>, stamps it with the date, and keeps only the last week's worth:</p>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail   # Stop on any error, unset variable, or failed pipe step
 
-    <h2>18. Services &amp; <code>systemd</code> (<code>systemctl</code>, <code>journalctl</code>)</h2>
-    <pre><code>sudo systemctl status nginx        # Check service status (start / stop / restart)
-sudo systemctl enable --now nginx  # Start now &amp; auto-start on boot
-journalctl -u nginx -n 50          # View last 50 log lines for nginx</code></pre>
+SRC=/var/www
+DEST=&quot;$HOME/backups&quot;
+STAMP=$(date +%F)                       # e.g. 2026-12-01
 
-    <h2>19. Basic Bash Scripting</h2>
-    <pre><code>#!/usr/bin/env bash
-set -euo pipefail
-echo "Backing up project..."
-cp -r ~/project /tmp/project-backup-$(date +%F)</code></pre>
-    <p><strong>Install <code>shellcheck</code> on Day 1:</strong> a free spell-checker for Bash scripts (<code>shellcheck backup.sh</code>) that catches missing quotes and subtle bugs before they bite.</p>
+mkdir -p &quot;$DEST&quot;
+tar -czf &quot;$DEST/site-$STAMP.tar.gz&quot; -C &quot;$SRC&quot; .   # -c create, -z gzip, -f to this file
 
-    <h2>20. Compression &amp; Archives (<code>tar</code>, <code>zip</code>)</h2>
-    <pre><code>tar -czvf archive.tar.gz my_folder/   # Create .tar.gz archive
-tar -xzvf archive.tar.gz              # Extract .tar.gz archive
-unzip bundle.zip                      # Extract .zip file</code></pre>
+# Delete backups older than 7 days
+find &quot;$DEST&quot; -name 'site-*.tar.gz' -mtime +7 -delete
 
-    <h2>21. Checking Disk Space &amp; Memory (<code>df</code>, <code>du</code>, <code>free</code>)</h2>
-    <pre><code>df -h        # Free disk space per drive
-du -sh *     # Size of each item in current folder
-free -h      # Available RAM &amp; swap</code></pre>
+echo &quot;$(date '+%F %T') backup ok: site-$STAMP.tar.gz&quot;</code></pre>
+<p>Save it as <code>~/backup.sh</code>, make it executable (<code>chmod +x ~/backup.sh</code>, Section 11), and run it:</p>
+<pre><code>$ ~/backup.sh
+2026-12-01 09:41:07 backup ok: site-2026-12-01.tar.gz</code></pre>
+<p><strong>A backup you've never restored is just a hope.</strong> Check what's inside, and practice getting it back somewhere safe:</p>
+<pre><code>tar -tzf ~/backups/site-2026-12-01.tar.gz | head        # -t lists the contents
+mkdir -p /tmp/restore &amp;&amp; tar -xzf ~/backups/site-2026-12-01.tar.gz -C /tmp/restore   # -x extracts</code></pre>
+<p><em>(A backup on the same disk won't survive that disk dying. Copy it off the machine with <code>rsync</code> (Section 8).)</em></p>
+<div class="callout tip">
+<strong class="label">Install <code>shellcheck</code> on Day 1.</strong>
+It's a free spell-checker for Bash scripts (<code>sudo apt install shellcheck</code>, then <code>shellcheck backup.sh</code>) that catches missing quotes, typos, and subtle bugs before they bite. Most editors can run it automatically as you type, and <code>shellcheck.net</code> works in your browser.
+</div>
+<p><strong>Works with:</strong> exit codes and <code>set -e</code> (Section 13) so a failed step stops the script, <code>chmod</code> (Section 11), <code>rsync</code> (Section 8) to get copies off the box, and <code>cron</code> (next) to run it without you.</p>
+<h2>23. Schedule It: <code>cron</code> (and systemd Timers)</h2>
+<p><strong>The problem:</strong> The backup script only helps if it runs every night, including the nights you forget.</p>
+<p><strong>The fix:</strong> <code>cron</code> runs commands on a schedule. Run <code>crontab -e</code> to edit your personal schedule and add one line with five time fields (<code>minute hour day-of-month month day-of-week</code>) followed by the command:</p>
+<pre><code>0 2 * * * /home/alex/backup.sh &gt;&gt; /home/alex/backup.log 2&gt;&amp;1</code></pre>
+<p>That reads: <em>at minute 0 of hour 2, every day, every month, every weekday</em>, run the script and append both its output and its errors to a log (<code>&gt;&gt;</code> and <code>2&gt;&amp;1</code>, Section 13). Use <a href="https://crontab.guru">crontab.guru</a> whenever you forget the five fields; even senior engineers use it.</p>
+<p><strong>Next morning, check that it actually ran:</strong></p>
+<pre><code>tail -n 3 ~/backup.log
+ls -lh ~/backups/</code></pre>
+<p><strong>Gotcha:</strong> cron runs your job with a bare-bones environment (a tiny <code>PATH</code>, none of your <code>~/.bashrc</code>), so a script that works in your terminal can fail silently in cron. Use full paths (<code>/usr/bin/python3</code>) and always log the output like the line above.</p>
+<p><em>(On <code>systemd</code> distros, <strong>systemd timers</strong> are the modern alternative: more setup, but they can catch up on runs missed while the machine was off, and their output lands in <code>journalctl</code> for free. Cron is still everywhere and is the right place to start.)</em></p>
+<p><strong>Works with:</strong> the script from Section 22, redirection (Section 13) for the log, and <code>df</code> (Section 21) to make sure your backups aren't quietly filling the disk.</p>
+<h2>24. Ship Updates Safely: Symlinks for Instant Rollbacks</h2>
+<p><strong>The problem:</strong> You need to publish a new version of the site. Copying files over the live folder means visitors briefly see a half-updated site, and if the new version is broken, the old one is already gone.</p>
+<p><strong>The fix:</strong> keep each version in its own folder and point a <strong>symbolic link</strong> (a lightweight shortcut, created with <code>ln -s</code>) called <code>current</code> at the one that's live. Switching versions then means re-pointing one link.</p>
+<p><strong>One-time setup:</strong> create a releases folder you can upload to, and set the <code>root</code> line in your nginx site config (in <code>/etc/nginx/sites-available/</code>) to <code>/var/www/current</code>:</p>
+<pre><code>sudo mkdir -p /var/www/releases &amp;&amp; sudo chown alex: /var/www/releases</code></pre>
+<p><strong>Every deploy after that:</strong></p>
+<pre><code># 1. Upload the new version next to the old one (rsync, Section 8)
+rsync -avz ./dist/ web1:/var/www/releases/2026-12-02/
 
-    <h2>22. Talking to APIs from the Terminal (<code>curl</code> &amp; <code>jq</code>)</h2>
-    <pre><code>curl -s https://api.github.com/users/torvalds | jq '{name, public_repos}'
-curl -I https://example.com           # Fetch HTTP headers only</code></pre>
+# 2. On the server, point &quot;current&quot; at it (-s symlink, -f replace, -n treat the old link as a file)
+sudo ln -sfn /var/www/releases/2026-12-02 /var/www/current
 
-    <h2>23. Terminal Multiplexers (<code>tmux</code>)</h2>
-    <p>Keeps remote terminal sessions alive even if your Wi-Fi drops, and splits one window into panes:</p>
-    <pre><code>tmux new -s work     # Start named session (Ctrl+B then d to detach)
-tmux attach -t work  # Reconnect right where you left off</code></pre>
-
-    <h2>24. Ports &amp; Basic Firewalls (<code>ss</code>, <code>ufw</code>)</h2>
-    <pre><code>sudo ss -tulpn              # See which process is listening on which port
-sudo ufw allow OpenSSH      # Allow SSH BEFORE enabling firewall!
-sudo ufw allow 80,443/tcp   # Allow HTTP/HTTPS
-sudo ufw enable             # Turn on firewall (Ubuntu/Debian)</code></pre>
-    <p>Fedora/RHEL use <strong><code>firewalld</code></strong> (<code>sudo firewall-cmd --add-service=http --permanent</code>). <strong>Gotcha:</strong> ports published with <code>docker run -p</code> <em>bypass <code>ufw</code> entirely</em>—publish to <code>127.0.0.1:5432:5432</code> when only your machine needs access.</p>
-
-    <h2>25. Scheduled Tasks (<code>cron</code>)</h2>
-    <p>Run <code>crontab -e</code> to schedule recurring jobs (<code>min hour day month weekday</code>):</p>
-    <pre><code>0 2 * * * /home/alex/scripts/backup.sh &gt;&gt; /home/alex/backup.log 2&gt;&amp;1</code></pre>
-    <p><strong>Gotcha:</strong> cron runs with a bare-bones environment (tiny <code>PATH</code>, no <code>~/.bashrc</code>)—use full paths and always log output. (<em>systemd timers</em> are the modern alternative.)</p>
-
-    <h2>26. Symbolic Links (<code>ln -s</code>)</h2>
-    <pre><code># Create a lightweight pointer/shortcut
-ln -s /path/to/real/file shortcut_name
-
-# Re-point an existing link (instant deploy swap)
-ln -sfn /var/www/release-v2 /var/www/current</code></pre>
-
-    <h2>27. Reading Built-in Docs (<code>--help</code>, <code>man</code>, <code>tldr</code>)</h2>
-    <pre><code>grep --help   # Quick flag summary
-man rsync     # Full manual page (/ to search, q to quit)
-tldr tar      # Example-only cheat sheet (install separately)</code></pre>
+# 3. See what's live
+ls -l /var/www/current</code></pre>
+<pre><code>lrwxrwxrwx 1 root root 28 Dec  2 10:05 /var/www/current -&gt; /var/www/releases/2026-12-02</code></pre>
+<p><strong>Something wrong with the new version?</strong> Roll back in one command by pointing the link at yesterday's folder: <code>sudo ln -sfn /var/www/releases/2026-12-01 /var/www/current</code>. Nothing was overwritten, so nothing was lost.</p>
+<p><strong>Works with:</strong> <code>rsync</code> (Section 8) to upload, <code>systemctl reload</code> (Section 19) if a config changed too, and the backup script (Section 22), which should now back up <code>/var/www/releases</code>.</p>
+<h2>25. The Whole Picture: Which Tool for Which Problem</h2>
+<p>When something goes wrong on a server, start with the symptom and reach for the matching tool:</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>First Command to Run</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>My SSH session dropped and killed my job</td>
+<td><code>tmux attach -t work</code></td>
+<td>18</td>
+</tr>
+<tr>
+<td>Is the service even running?</td>
+<td><code>systemctl status &lt;svc&gt;</code></td>
+<td>19</td>
+</tr>
+<tr>
+<td><em>Why</em> did it crash?</td>
+<td><code>journalctl -u &lt;svc&gt; -n 50</code></td>
+<td>19</td>
+</tr>
+<tr>
+<td>"Address already in use"</td>
+<td><code>sudo ss -tulpn \| grep :&lt;port&gt;</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td>Works on the server, not from my laptop</td>
+<td><code>curl -I http://localhost</code>, then <code>sudo ufw status</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td>"No space left on device"</td>
+<td><code>df -h</code>, then <code>du -xh &lt;dir&gt; --max-depth=1 \| sort -h</code></td>
+<td>21</td>
+</tr>
+<tr>
+<td>Everything is slow</td>
+<td><code>free -h</code>, then <code>htop</code></td>
+<td>21, 14</td>
+</tr>
+<tr>
+<td>I deleted something important</td>
+<td><code>tar -xzf &lt;backup&gt; -C /tmp/restore</code></td>
+<td>22</td>
+</tr>
+<tr>
+<td>Did last night's job run?</td>
+<td><code>tail ~/backup.log</code></td>
+<td>23</td>
+</tr>
+<tr>
+<td>The new release is broken</td>
+<td><code>ln -sfn &lt;previous release&gt; /var/www/current</code></td>
+<td>24</td>
+</tr>
+</tbody>
+</table>
+<p><em>(For general troubleshooting on any machine, see the 5-step playbook in Section 36. More one-liners, like <code>zip</code>/<code>unzip</code> and <code>tldr</code>, are in the cheat sheet in Appendix A.)</em></p>
+<hr />
 
     <div class="part-header">Part 4: The Engineer's Toolkit — Best Add-Ins &amp; Text Superpowers</div>
 
-    <h2>28. Ollama: Running Local AI Models (and Scoping What Fits Your Hardware)</h2>
+    <h2>26. Ollama: Running Local AI Models (and Scoping What Fits Your Hardware)</h2>
     <p>
       <strong>Ollama</strong> lets you download and run open-weight LLMs (Llama, Qwen, Mistral, DeepSeek, Gemma) directly on your own Linux machine—one command, zero API bills, and complete privacy.
     </p>
@@ -803,8 +1175,20 @@ ollama ps                     # Check RAM/VRAM &amp; GPU/CPU split</code></pre>
     <div class="callout tip">
       <strong class="label">Tip: About <code>curl ... | sh</code></strong>
       Piping a script straight into your shell runs it sight unseen. Fine from a well-known <code>https</code> source like this—but the Pro Enough habit is to peek first (<code>curl -fsSL https://ollama.com/install.sh | less</code>), and prefer your package manager when it offers the app.
-      New models land every few months, so browse <code>ollama.com/library</code> to see what's current (look for <code>coder</code> models for programming).
     </div>
+
+    <h3>Finding &amp; Choosing a Model (There Are a Lot)</h3>
+    <p>Ollama's library at <code>ollama.com/library</code> is big and grows constantly: dozens of model families from many labs, each in several sizes and variants, from 1B-parameter models that run on a laptop CPU to giants that need a workstation. <strong>Hugging Face</strong> hosts far more. To choose without drowning:</p>
+    <ol>
+      <li><strong>Start from the job.</strong> Filter by capability: <strong>vision</strong> (reads images and screenshots), <strong>tools</strong> (can call functions, for agents), <strong>thinking</strong> (reasons step by step), or <strong>embedding</strong> (text to vectors for search). For programming, search for <strong>"coder"</strong>.</li>
+      <li><strong>Pick a size that fits.</strong> <strong>Tags</strong> choose size and quantization: <code>qwen3:8b</code> vs. <code>qwen3:32b</code> are one family at two sizes; <code>q8_0</code> (bigger, slightly sharper) or <code>q4_K_M</code> (smaller, the usual default) choose the compression. The sizing rules below tell you what fits.</li>
+      <li><strong>Read the model card</strong> for its <strong>context length</strong> (how much text it can consider at once), <strong>license</strong> (not every "open" model allows commercial use), and strengths.</li>
+      <li><strong>Try two or three, keep the winner.</strong> Pulling is cheap and removing is one command. Test on <em>your</em> real tasks; benchmarks rarely match your work.</li>
+    </ol>
+    <pre><code>ollama pull gemma3:4b             # Download without starting a chat
+ollama show gemma3:4b             # Parameters, context length, quantization, capabilities, license
+ollama rm gemma3:4b               # Free the disk space when you're done
+ollama run hf.co/&lt;user&gt;/&lt;repo&gt;    # Run a GGUF model straight from Hugging Face's catalog</code></pre>
 
     <h3>How to Scope Out the Best Models for Your Machine's Resources</h3>
     <p>Before pulling a model, spend 30 seconds checking your hardware:</p>
@@ -829,7 +1213,7 @@ df -h ~          # Free disk space (models take 2 GB to 40+ GB each)</code></pre
       </tbody>
     </table>
 
-    <h2>29. Wireshark (and <code>tcpdump</code>): X-Ray Vision for Your Network</h2>
+    <h2>27. Wireshark (and <code>tcpdump</code>): X-Ray Vision for Your Network</h2>
     <p>
       <strong>Wireshark</strong> lets you capture and inspect live network packets (DNS, HTTP, TLS handshakes, TCP retransmissions) in a rich GUI.
       Its CLI cousin <strong><code>tcpdump</code></strong> captures traffic on headless remote servers into a <code>.pcap</code> file you can copy home via <code>scp</code>.
@@ -846,7 +1230,7 @@ sudo tcpdump -i any port 443 -c 100 -w capture.pcap</code></pre>
       Capture traffic only on networks and machines you own or have permission to monitor. Sniffing campus, office, or coffee-shop Wi-Fi can break school policy, your employment agreement, or the law.
     </div>
 
-    <h2>30. More Must-Have Add-Ins That Don't Usually Ship Built-In</h2>
+    <h2>28. More Must-Have Add-Ins That Don't Usually Ship Built-In</h2>
     <table>
       <thead>
         <tr><th>Tool</th><th>What It Is</th><th>Why Engineers Love It</th></tr>
@@ -867,7 +1251,7 @@ sudo tcpdump -i any port 443 -c 100 -w capture.pcap</code></pre>
     </table>
     <p><em>Name gotcha:</em> on Debian/Ubuntu, <code>fd</code> and <code>bat</code> run as <code>fdfind</code> and <code>batcat</code>—add <code>alias fd=fdfind</code> and <code>alias bat=batcat</code> to <code>~/.bashrc</code>.</p>
 
-    <h2>31. Text-Processing Superpowers: <code>grep</code>, <code>awk</code> (and <code>sed</code>)</h2>
+    <h2>29. Text-Processing Superpowers: <code>grep</code>, <code>awk</code> (and <code>sed</code>)</h2>
     <p>
       <strong><code>grep</code></strong> filters <strong>rows</strong> by pattern; <strong><code>awk</code></strong> slices <strong>columns</strong> (<code>$1</code>, <code>$2</code>, ...) and does quick math; <strong><code>sed</code></strong> does fast find-and-replace on text streams.
     </p>
@@ -892,7 +1276,7 @@ awk '$9 == 500 {print $7}' /var/log/nginx/access.log \
       <pre><code>df -h | awk 'NR &gt; 1 {print $6, $5}'    # NR &gt; 1 skips the header row</code></pre>
     </div>
 
-    <h2>32. Modern Text Editors vs. Word Processors (and Linux Office Tools)</h2>
+    <h2>30. Modern Text Editors vs. Word Processors (and Linux Office Tools)</h2>
     <p>
       <strong>Word processors</strong> (MS Word, LibreOffice Writer, WordCraft) are <strong>WYSIWYG</strong>—they store invisible XML formatting and curly quotes that instantly break compilers and config files.
       <strong>Code / Text editors</strong> save clean, raw <strong>plain text (UTF-8)</strong> with syntax highlighting, autocomplete, and Git support.
@@ -915,7 +1299,7 @@ awk '$9 == 500 {print $7}' /var/log/nginx/access.log \
 
     <div class="part-header">Part 5: Real-World Survival — Apps, Hardware, Commercial Software &amp; Troubleshooting</div>
 
-    <h2>33. Decoding Linux App Downloads (<code>Flatpak</code>, <code>AppImage</code>, <code>.deb</code>, <code>.rpm</code>, <code>Snap</code>)</h2>
+    <h2>31. Decoding Linux App Downloads (<code>Flatpak</code>, <code>AppImage</code>, <code>.deb</code>, <code>.rpm</code>, <code>Snap</code>)</h2>
     <table>
       <thead>
         <tr><th>Format</th><th>What It Is</th><th>When to Pick It</th></tr>
@@ -928,8 +1312,23 @@ awk '$9 == 500 {print $7}' /var/log/nginx/access.log \
         <tr><td><strong>Snap</strong></td><td>Canonical's universal format</td><td>Built into Ubuntu; auto-updates in the background.</td></tr>
       </tbody>
     </table>
+    <h3>Flatpak: One App Store for Every Distro</h3>
+    <p>Your distro's package manager (Section 12) shares one set of libraries across the whole system, ideal for command-line tools and servers. Desktop apps have different needs: you often want the newest version even on a conservative distro, and a random app shouldn't be able to read your whole home folder. <strong>Flatpak</strong> handles both:</p>
+    <ul>
+      <li><strong>Same app, every distro.</strong> Developers publish once to <strong>Flathub</strong> (<code>flathub.org</code>), and it runs on Ubuntu, Fedora, Arch, Mint, and the rest.</li>
+      <li><strong>Brings its own libraries</strong> (through shared "runtimes"), so it can be newer than your distro without breaking anything else.</li>
+      <li><strong>Sandboxed.</strong> Apps only get the access they declare (Downloads, camera, network). The small <strong>Flatseal</strong> app lets you review and change those permissions.</li>
+    </ul>
+    <pre><code># One-time: add Flathub (already set up on Linux Mint; on Fedora, enable third-party repositories)
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
-    <h2>34. Commercial Software &amp; Gaming on Linux (and Why It's Controversial)</h2>
+flatpak search obs                              # Find an app
+flatpak install flathub com.obsproject.Studio   # Install it
+flatpak run com.obsproject.Studio               # Run it (or just use your app menu)
+flatpak update                                  # Update every Flatpak app at once</code></pre>
+    <p><em>GNOME Software and KDE Discover install Flatpaks with a click, so you'll rarely need these commands. Trade-offs: Flatpaks use more disk space, and the sandbox occasionally blocks something an app needs until you allow it in Flatseal.</em></p>
+
+    <h2>32. Commercial Software &amp; Gaming on Linux (and Why It's Controversial)</h2>
     <p>Linux isn't limited to free open-source apps. Commercial software and gaming work through three main paths:</p>
     <ol>
       <li><strong>Direct Purchase &amp; Native Linux Builds:</strong> JetBrains IDEs (IntelliJ, PyCharm, CLion), Sublime Text, DaVinci Resolve, Bitwig Studio, MATLAB, 1Password, Slack, Zoom, and Spotify all ship official native Linux builds.</li>
@@ -943,7 +1342,7 @@ awk '$9 == 500 {print $7}' /var/log/nginx/access.log \
       <em>Pro Enough take:</em> prefer open-source when it's great, and never feel guilty using commercial tools or Proton to get work done or unwind.
     </div>
 
-    <h2>35. Hardware Reality Check: NVIDIA, Wi-Fi &amp; Dual-Booting</h2>
+    <h2>33. Hardware Reality Check: NVIDIA, Wi-Fi &amp; Dual-Booting</h2>
     <ul>
       <li><strong>GPUs:</strong> AMD and Intel drivers are open-source and baked into the kernel. <strong>NVIDIA</strong> works great too (especially for local AI/Ollama)—just install the proprietary driver via your distro's Driver Manager or package manager (not random <code>.run</code> scripts).</li>
       <li><strong>Secure Boot:</strong> Occasionally blocks unsigned kernel modules (VirtualBox, NVIDIA). Most major distros handle it automatically. If a driver won't load, the clean fix is <strong>enrolling its key</strong> on the blue "MOK Management" screen at reboot; turning Secure Boot off is the fallback.</li>
@@ -954,7 +1353,7 @@ awk '$9 == 500 {print $7}' /var/log/nginx/access.log \
       Most modern Windows laptops encrypt the drive with BitLocker. Resizing partitions or changing Secure Boot can make Windows demand a 48-digit recovery key on next boot. Grab it first from <code>aka.ms/myrecoverykey</code> (or <em>Manage BitLocker → Back up your recovery key</em>) and store it somewhere other than that laptop.
     </div>
 
-    <h2>36. System Snapshots &amp; Backups (<code>Timeshift</code> / <code>Btrfs</code>)</h2>
+    <h2>34. System Snapshots &amp; Backups (<code>Timeshift</code> / <code>Btrfs</code>)</h2>
     <p>
       Here's a promise: at some point, you <em>will</em> break your Linux box (everyone does).
       <strong>Timeshift</strong> is Linux's Time Machine / System Restore: schedule automatic snapshots of your OS files so a bad driver or risky tweak becomes a 60-second rollback.
@@ -963,7 +1362,7 @@ awk '$9 == 500 {print $7}' /var/log/nginx/access.log \
       <em>Remember:</em> Timeshift protects the <strong>OS</strong>—still back up your personal files in <code>/home</code> via Git and an external drive or encrypted cloud backup.
     </p>
 
-    <h2>37. Your First 10 Minutes on a Fresh Linux Dev Box</h2>
+    <h2>35. Your First 10 Minutes on a Fresh Linux Dev Box</h2>
     <pre><code>sudo apt update &amp;&amp; sudo apt upgrade -y
 sudo apt install -y git curl build-essential htop ripgrep jq
 
@@ -973,10 +1372,18 @@ git config --global init.defaultBranch main
 
 ssh-keygen -t ed25519 -C "you@example.com"
 cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</code></pre>
-    <p><em>Fedora:</em> use <code>sudo dnf upgrade -y</code> and <code>sudo dnf install -y git curl gcc make htop ripgrep jq</code>. <em>Shortcut:</em> <code>gh auth login</code> can create and upload your SSH key for you.</p>
+    <p>On <strong>Fedora</strong> or <strong>Arch</strong>, swap the first two lines for your package manager (Section 12):</p>
+    <pre><code># Fedora
+sudo dnf upgrade -y
+sudo dnf install -y git curl gcc make htop ripgrep jq
+
+# Arch / Omarchy (base-devel is Arch's compiler toolkit; --needed skips what's already installed)
+sudo pacman -Syu
+sudo pacman -S --needed git curl base-devel htop ripgrep jq</code></pre>
+    <p><em>Shortcut:</em> <code>gh auth login</code> can create and upload your SSH key for you.</p>
     <p><strong>On Windows with WSL2?</strong> Keep code inside Linux (<code>~/projects</code>), not under <code>/mnt/c</code>—crossing into the Windows drive is many times slower. <code>explorer.exe .</code> opens the current folder in File Explorer, <code>code .</code> opens it in VS Code, and your Linux files appear at <code>\\wsl$</code>.</p>
 
-    <h2>38. The 5-Step "Something Broke—Now What?" Playbook</h2>
+    <h2>36. The 5-Step "Something Broke—Now What?" Playbook</h2>
     <ol>
       <li><strong>Read the actual error message</strong> (usually the last 5 lines!).</li>
       <li><strong>Check typos &amp; permissions:</strong> right folder (<code>pwd</code>), executable bit (<code>ls -la</code>, <code>chmod +x</code>), or missing <code>sudo</code>?</li>
@@ -990,41 +1397,516 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
     </div>
 
     <section class="cheat-sheet">
-      <div class="part-header">Appendix A: The "Pro Enough" 1-Page CLI Cheat Sheet</div>
-      <table>
-        <thead>
-          <tr><th>Task</th><th>Command</th><th>Notes</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Where am I?</td><td><code>pwd</code></td><td>Print working directory</td></tr>
-          <tr><td>List everything</td><td><code>ls -la</code></td><td>Hidden <code>.dotfiles</code> &amp; permissions</td></tr>
-          <tr><td>Change directory</td><td><code>cd /path</code> / <code>cd ~</code> / <code>cd ..</code></td><td>Home (<code>~</code>), parent (<code>..</code>)</td></tr>
-          <tr><td>Create folder(s)</td><td><code>mkdir -p a/b/c</code></td><td>Creates parent dirs automatically</td></tr>
-          <tr><td>Copy / Move</td><td><code>cp -r src dst</code> / <code>mv old new</code></td><td><code>-r</code> for recursive folders</td></tr>
-          <tr><td>Delete (careful!)</td><td><code>rm file</code> / <code>rm -rf dir/</code></td><td><strong>No Trash Can!</strong> Double-check first</td></tr>
-          <tr><td>Find files</td><td><code>find . -name "*.py"</code></td><td>Recursive filename search</td></tr>
-          <tr><td>Search inside files</td><td><code>grep -rn "text" .</code></td><td>Recursive text search + line numbers</td></tr>
-          <tr><td>Read / follow a log</td><td><code>less file</code> / <code>tail -f app.log</code></td><td><code>q</code> quits less; <code>Ctrl+C</code> stops tail</td></tr>
-          <tr><td>Run if it worked</td><td><code>cmd1 &amp;&amp; cmd2</code></td><td><code>cmd2</code> only runs if <code>cmd1</code> succeeded</td></tr>
-          <tr><td>Output + errors to file</td><td><code>cmd &gt; out.log 2&gt;&amp;1</code></td><td><code>2&gt;/dev/null</code> hides errors</td></tr>
-          <tr><td>Search history</td><td><code>Ctrl+R</code></td><td>Type any part of a past command</td></tr>
-          <tr><td>Slice columns / math</td><td><code>awk '{print $1, $3}' file</code></td><td>Extract columns (<code>-F','</code> for CSVs)</td></tr>
-          <tr><td>Local AI / check GPU</td><td><code>ollama run &lt;model&gt;</code> / <code>ollama ps</code></td><td>Run local LLM &amp; check GPU/CPU split</td></tr>
-          <tr><td>Run as admin</td><td><code>sudo &lt;command&gt;</code></td><td>Borrows <code>root</code> for one command</td></tr>
-          <tr><td>Make executable</td><td><code>chmod +x script.sh</code></td><td>Fixes "Permission denied"</td></tr>
-          <tr><td>Exact permissions</td><td><code>chmod 644 file</code> / <code>chmod 600 key</code></td><td>r=4, w=2, x=1 per digit</td></tr>
-          <tr><td>Find processes</td><td><code>pgrep -a &lt;name&gt;</code></td><td>PIDs + full command lines</td></tr>
-          <tr><td>Check IP &amp; routes</td><td><code>ip a</code> / <code>ip route</code></td><td>Modern replacement for <code>ifconfig</code></td></tr>
-          <tr><td>Check / set hostname</td><td><code>hostname</code> / <code>sudo hostnamectl set-hostname &lt;name&gt;</code></td><td>Machine name</td></tr>
-          <tr><td>Remote terminal</td><td><code>ssh user@host</code></td><td>Encrypted remote login</td></tr>
-          <tr><td>Copy / sync over SSH</td><td><code>scp file user@host:/path/</code> / <code>rsync -avz ./src/ user@host:/dst/</code></td><td>Encrypted file transfer</td></tr>
-          <tr><td>Disk &amp; RAM</td><td><code>df -h</code> / <code>du -sh *</code> / <code>free -h</code></td><td>Human-readable sizes</td></tr>
-          <tr><td>Processes &amp; ports</td><td><code>htop</code> / <code>sudo ss -tulpn</code></td><td>Running apps &amp; open ports</td></tr>
-          <tr><td>Services &amp; logs</td><td><code>sudo systemctl status &lt;svc&gt;</code> / <code>journalctl -u &lt;svc&gt; -n 50</code></td><td>Manage background services</td></tr>
-          <tr><td>Pack / unpack tar</td><td><code>tar -czvf a.tar.gz dir/</code> / <code>tar -xzvf a.tar.gz</code></td><td>Create / extract <code>.tar.gz</code></td></tr>
-          <tr><td>Quick help</td><td><code>&lt;cmd&gt; --help</code> / <code>man &lt;cmd&gt;</code></td><td>Built-in docs</td></tr>
-        </tbody>
-      </table>
+      <div class="part-header">Appendix A: The "Pro Enough" CLI Cheat Sheet</div>
+<p>Grouped by job. When you need more than one line, the section number tells you where the full story lives.</p>
+<h2>Getting Around &amp; Getting Help</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where am I?</td>
+<td><code>pwd</code></td>
+<td>Print working directory</td>
+</tr>
+<tr>
+<td>List everything</td>
+<td><code>ls -la</code></td>
+<td>Shows hidden <code>.dotfiles</code> &amp; permissions</td>
+</tr>
+<tr>
+<td>Change directory</td>
+<td><code>cd /path</code> / <code>cd ~</code> / <code>cd ..</code> / <code>cd -</code></td>
+<td>Home, parent, previous folder</td>
+</tr>
+<tr>
+<td>Quick help on a command</td>
+<td><code>&lt;cmd&gt; --help</code></td>
+<td>Flag summary (Section 6)</td>
+</tr>
+<tr>
+<td>Full manual</td>
+<td><code>man &lt;cmd&gt;</code></td>
+<td><code>/</code> search, <code>n</code> next, <code>q</code> quit</td>
+</tr>
+<tr>
+<td>Find a command by topic</td>
+<td><code>man -k &lt;keyword&gt;</code></td>
+<td>Searches every manual</td>
+</tr>
+<tr>
+<td>Example-only cheat sheet</td>
+<td><code>tldr &lt;cmd&gt;</code></td>
+<td>Install the <code>tldr</code> package first</td>
+</tr>
+<tr>
+<td>What actually runs?</td>
+<td><code>which &lt;cmd&gt;</code> / <code>type &lt;cmd&gt;</code></td>
+<td>Path, alias, or built-in</td>
+</tr>
+</tbody>
+</table>
+<h2>Files &amp; Folders</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create folder(s)</td>
+<td><code>mkdir -p a/b/c</code></td>
+<td>Creates parent dirs automatically</td>
+</tr>
+<tr>
+<td>Copy file / folder</td>
+<td><code>cp a b</code> / <code>cp -r dir1 dir2</code></td>
+<td><code>-r</code> for recursive folders</td>
+</tr>
+<tr>
+<td>Move or rename</td>
+<td><code>mv old new</code></td>
+<td>Works for files and folders</td>
+</tr>
+<tr>
+<td>Delete (careful!)</td>
+<td><code>rm file</code> / <code>rm -rf dir/</code></td>
+<td><strong>No Trash Can!</strong> <code>rm -ri</code> asks first</td>
+</tr>
+<tr>
+<td>Make a shortcut</td>
+<td><code>ln -s target linkname</code></td>
+<td><code>ln -sfn</code> re-points an existing link (Section 24)</td>
+</tr>
+<tr>
+<td>Folder sizes</td>
+<td><code>du -sh *</code> / <code>ncdu</code></td>
+<td><code>ncdu</code> is interactive</td>
+</tr>
+</tbody>
+</table>
+<h2>Searching &amp; Text</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find files by name</td>
+<td><code>find . -name "*.py"</code> / <code>fd -e py</code></td>
+<td><code>fd</code> is the modern version</td>
+</tr>
+<tr>
+<td>Search inside files</td>
+<td><code>grep -rn "text" .</code> / <code>rg "text"</code></td>
+<td><code>rg</code> skips <code>.gitignore</code> clutter</td>
+</tr>
+<tr>
+<td>Read / page a file</td>
+<td><code>less file</code></td>
+<td><code>/</code> search, <code>q</code> quit</td>
+</tr>
+<tr>
+<td>First / last lines</td>
+<td><code>head -n 20 file</code> / <code>tail -n 50 file</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Follow a log live</td>
+<td><code>tail -f app.log</code></td>
+<td><code>Ctrl+C</code> to stop</td>
+</tr>
+<tr>
+<td>Slice columns</td>
+<td><code>awk '{print $1, $3}' file</code></td>
+<td><code>-F','</code> for CSVs (Section 29)</td>
+</tr>
+<tr>
+<td>Find &amp; replace</td>
+<td><code>sed 's/old/new/g' file</code></td>
+<td>Add <code>-i</code> to edit the file in place</td>
+</tr>
+<tr>
+<td>Count &amp; rank</td>
+<td><code>sort \| uniq -c \| sort -nr</code></td>
+<td>Top-N of anything</td>
+</tr>
+<tr>
+<td>Pretty-print JSON</td>
+<td><code>jq . file.json</code></td>
+<td>Or pipe <code>curl</code> output into it</td>
+</tr>
+</tbody>
+</table>
+<h2>Chaining &amp; Redirection</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run if it worked</td>
+<td><code>cmd1 &amp;&amp; cmd2</code></td>
+<td>Stops the chain on failure</td>
+</tr>
+<tr>
+<td>Run if it failed</td>
+<td><code>cmd1 \|\| cmd2</code></td>
+<td>Fallbacks &amp; warnings</td>
+</tr>
+<tr>
+<td>Output to a file</td>
+<td><code>cmd &gt; out.txt</code> / <code>cmd &gt;&gt; out.txt</code></td>
+<td>Overwrite / append</td>
+</tr>
+<tr>
+<td>Output + errors to file</td>
+<td><code>cmd &gt; out.log 2&gt;&amp;1</code></td>
+<td><code>2&gt;/dev/null</code> hides errors</td>
+</tr>
+<tr>
+<td>Last command's result</td>
+<td><code>echo $?</code></td>
+<td><code>0</code> = success</td>
+</tr>
+<tr>
+<td>Escape a special character</td>
+<td><code>My\ File.txt</code> / <code>"\$5"</code></td>
+<td>Or wrap in quotes</td>
+</tr>
+</tbody>
+</table>
+<h2>Permissions &amp; Users</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run as admin</td>
+<td><code>sudo &lt;command&gt;</code></td>
+<td>Borrows <code>root</code> for one command</td>
+</tr>
+<tr>
+<td>Make executable</td>
+<td><code>chmod +x script.sh</code></td>
+<td>Fixes "Permission denied"</td>
+</tr>
+<tr>
+<td>Exact permissions</td>
+<td><code>chmod 644 file</code> / <code>chmod 600 key</code></td>
+<td>r=4, w=2, x=1 per digit (Section 11)</td>
+</tr>
+<tr>
+<td>Change owner</td>
+<td><code>sudo chown user:group path</code></td>
+<td><code>-R</code> for a whole folder</td>
+</tr>
+<tr>
+<td>Who am I?</td>
+<td><code>whoami</code> / <code>groups</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Packages</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Ubuntu / Debian</th>
+<th>Fedora</th>
+<th>Arch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Update everything</td>
+<td><code>sudo apt update &amp;&amp; sudo apt upgrade</code></td>
+<td><code>sudo dnf upgrade</code></td>
+<td><code>sudo pacman -Syu</code></td>
+</tr>
+<tr>
+<td>Install</td>
+<td><code>sudo apt install &lt;pkg&gt;</code></td>
+<td><code>sudo dnf install &lt;pkg&gt;</code></td>
+<td><code>sudo pacman -S &lt;pkg&gt;</code></td>
+</tr>
+<tr>
+<td>Search</td>
+<td><code>apt search &lt;term&gt;</code></td>
+<td><code>dnf search &lt;term&gt;</code></td>
+<td><code>pacman -Ss &lt;term&gt;</code></td>
+</tr>
+<tr>
+<td>Desktop app (any distro)</td>
+<td><code>flatpak install flathub &lt;app-id&gt;</code></td>
+<td><em>same</em></td>
+<td><em>same</em></td>
+</tr>
+</tbody>
+</table>
+<h2>Processes &amp; System Health</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Live dashboard</td>
+<td><code>htop</code> / <code>btop</code></td>
+<td>CPU, RAM, processes</td>
+</tr>
+<tr>
+<td>Find a process</td>
+<td><code>pgrep -a &lt;name&gt;</code></td>
+<td>PIDs + full command lines</td>
+</tr>
+<tr>
+<td>Stop a process</td>
+<td><code>kill &lt;PID&gt;</code> / <code>kill -9 &lt;PID&gt;</code></td>
+<td>Polite / forced</td>
+</tr>
+<tr>
+<td>Pause / resume a job</td>
+<td><code>Ctrl+Z</code>, then <code>bg</code> or <code>fg</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Disk space</td>
+<td><code>df -h</code></td>
+<td>Look at <code>Use%</code></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><code>free -h</code></td>
+<td>Read the <code>available</code> column</td>
+</tr>
+<tr>
+<td>Kernel &amp; distro</td>
+<td><code>uname -r</code> / <code>cat /etc/os-release</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Networking &amp; Remote Machines</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>My IP &amp; routes</td>
+<td><code>ip a</code> / <code>ip route</code></td>
+<td>Modern replacement for <code>ifconfig</code></td>
+</tr>
+<tr>
+<td>Can I reach it?</td>
+<td><code>ping -c 4 &lt;host&gt;</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Name lookup</td>
+<td><code>dig &lt;name&gt; +short</code></td>
+<td>DNS problems</td>
+</tr>
+<tr>
+<td>What's listening?</td>
+<td><code>sudo ss -tulpn</code></td>
+<td>Ports and the process behind each</td>
+</tr>
+<tr>
+<td>Does it answer?</td>
+<td><code>curl -I http://&lt;host&gt;</code></td>
+<td>Headers only</td>
+</tr>
+<tr>
+<td>Remote terminal</td>
+<td><code>ssh user@host</code></td>
+<td>Encrypted remote login</td>
+</tr>
+<tr>
+<td>Copy over SSH</td>
+<td><code>scp file user@host:/path/</code></td>
+<td><code>-r</code> for folders</td>
+</tr>
+<tr>
+<td>Sync over SSH</td>
+<td><code>rsync -avz ./src/ user@host:/dst/</code></td>
+<td>Mind the trailing slash</td>
+</tr>
+<tr>
+<td>Keep a session alive</td>
+<td><code>tmux new -s work</code> / <code>tmux attach -t work</code></td>
+<td>Detach: <code>Ctrl+B</code>, then <code>d</code></td>
+</tr>
+<tr>
+<td>Firewall</td>
+<td><code>sudo ufw status</code> / <code>sudo ufw allow &lt;port&gt;</code></td>
+<td>Allow SSH <strong>before</strong> enabling</td>
+</tr>
+</tbody>
+</table>
+<h2>Services, Logs &amp; Scheduling</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service status</td>
+<td><code>systemctl status &lt;svc&gt;</code></td>
+<td><code>enabled</code> = starts at boot</td>
+</tr>
+<tr>
+<td>Start now + at boot</td>
+<td><code>sudo systemctl enable --now &lt;svc&gt;</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Restart / reload</td>
+<td><code>sudo systemctl restart &lt;svc&gt;</code> / <code>reload</code></td>
+<td>Reload keeps connections</td>
+</tr>
+<tr>
+<td>Service logs</td>
+<td><code>journalctl -u &lt;svc&gt; -n 50</code></td>
+<td>Add <code>-f</code> to follow</td>
+</tr>
+<tr>
+<td>Edit your schedule</td>
+<td><code>crontab -e</code> / <code>crontab -l</code></td>
+<td>Edit / list (Section 23)</td>
+</tr>
+</tbody>
+</table>
+<h2>Archives &amp; Downloads</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create a <code>.tar.gz</code></td>
+<td><code>tar -czf out.tar.gz dir/</code></td>
+<td>c=create, z=gzip, f=file</td>
+</tr>
+<tr>
+<td>List / extract</td>
+<td><code>tar -tzf a.tar.gz</code> / <code>tar -xzf a.tar.gz</code></td>
+<td><code>-C dir</code> extracts elsewhere</td>
+</tr>
+<tr>
+<td>Zip / unzip</td>
+<td><code>zip -r out.zip dir/</code> / <code>unzip file.zip</code></td>
+<td>For sharing with Windows/Mac users</td>
+</tr>
+<tr>
+<td>Download a file</td>
+<td><code>curl -LO &lt;url&gt;</code></td>
+<td><code>-L</code> follows redirects</td>
+</tr>
+</tbody>
+</table>
+<h2>Local AI</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run / download a model</td>
+<td><code>ollama run &lt;model&gt;</code> / <code>ollama pull &lt;model&gt;</code></td>
+<td>Browse <code>ollama.com/library</code></td>
+</tr>
+<tr>
+<td>What's loaded (GPU vs. CPU)</td>
+<td><code>ollama ps</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Model details / remove</td>
+<td><code>ollama show &lt;model&gt;</code> / <code>ollama rm &lt;model&gt;</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Terminal Shortcuts</h2>
+<table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Tab</code> (twice to list)</td>
+<td>Autocomplete commands and paths</td>
+</tr>
+<tr>
+<td><code>Ctrl+R</code></td>
+<td>Search command history</td>
+</tr>
+<tr>
+<td><code>Ctrl+C</code></td>
+<td>Stop the running command</td>
+</tr>
+<tr>
+<td><code>Ctrl+A</code> / <code>Ctrl+E</code></td>
+<td>Jump to start / end of line</td>
+</tr>
+<tr>
+<td><code>Ctrl+L</code></td>
+<td>Clear the screen</td>
+</tr>
+<tr>
+<td><code>sudo !!</code></td>
+<td>Re-run the last command with <code>sudo</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
     </section>
 
     <section class="glossary">
@@ -1049,6 +1931,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
       <dl>
         <dt>Bash (Bourne-Again SHell)</dt>
         <dd>The default command-line shell on most Linux distributions, servers, and CI/CD runners. Used both interactively and for writing automation scripts.</dd>
+        <dt><code>.bashrc</code> / <code>.zshrc</code></dt>
+        <dd>Hidden scripts in your home folder that your shell runs every time you open a terminal. They're where your permanent aliases, functions, and <code>export</code> lines live.</dd>
         <dt>Binary / Executable</dt>
         <dd>A compiled program file (like <code>/usr/bin/git</code> or <code>/usr/bin/python3</code>) that the operating system can run directly.</dd>
         <dt>Bottles</dt>
@@ -1089,6 +1973,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>The full graphical interface bundle on desktop Linux (windows, taskbar, menus, file manager, settings—e.g., GNOME, KDE Plasma, Cinnamon).</dd>
         <dt>DHCP (Dynamic Host Configuration Protocol)</dt>
         <dd>The automatic service (usually on your router) that hands out IP addresses, gateway info, and DNS servers to devices when they join a network.</dd>
+        <dt>DHCP Reservation (Static Lease)</dt>
+        <dd>A router setting that always gives the same IP address to one device (matched by its MAC address) while the device keeps using ordinary automatic DHCP.</dd>
         <dt>Directory</dt>
         <dd>The Linux/Unix word for a folder.</dd>
         <dt>Distro (Distribution)</dt>
@@ -1111,6 +1997,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>Scrambling data mathematically so that only authorized parties with the right key can read it—what keeps SSH and HTTPS safe on public Wi-Fi.</dd>
         <dt>Environment Variable</dt>
         <dd>A named key-value pair (like <code>PATH</code> or <code>HOME</code>) stored in your shell session that programs read to learn about their surroundings or configuration.</dd>
+        <dt>Escaping (<code>\</code>)</dt>
+        <dd>Putting a backslash before a character the shell would otherwise treat as special (a space, <code>$</code>, <code>*</code>), so it's taken literally, as in <code>My\ Notes.txt</code>.</dd>
         <dt>Exit Code</dt>
         <dd>The number every command reports when it finishes: <code>0</code> means success, anything else means failure. See the last one with <code>echo $?</code>; <code>&amp;&amp;</code> and <code>||</code> act on it.</dd>
       </dl>
@@ -1125,6 +2013,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>A user-friendly alternative shell with out-of-the-box autosuggestions and syntax highlighting (uses a different scripting syntax than Bash).</dd>
         <dt>Flag / Option</dt>
         <dd>A modifier passed to a CLI command (like <code>-l</code>, <code>-a</code>, or <code>--help</code>) to change how it behaves. Single-letter flags can often be combined (<code>ls -la</code>).</dd>
+        <dt>Flathub</dt>
+        <dd>The main public app store for Flatpak apps (<code>flathub.org</code>), where developers publish desktop apps once for every distro.</dd>
         <dt>Flatpak</dt>
         <dd>A universal, sandboxed package format for installing desktop GUI apps across almost any Linux distro.</dd>
         <dt>FTP (File Transfer Protocol)</dt>
@@ -1190,7 +2080,7 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dt>LibreOffice</dt>
         <dd>The classic, free, open-source Linux office suite (Writer, Calc, Impress) that ships pre-installed on many desktop distros.</dd>
         <dt>Live USB (Live OS)</dt>
-        <dd>A bootable USB thumb drive containing a complete Linux OS you can run directly in RAM without installing anything or modifying your hard drive.</dd>
+        <dd>A bootable USB thumb drive containing a complete Linux OS you can run directly in RAM without installing anything or modifying your hard drive. Changes vanish at shutdown unless the stick is set up with a <em>persistence</em> area.</dd>
         <dt>LLM (Large Language Model)</dt>
         <dd>An AI model trained on massive amounts of text and code (such as Llama, Qwen, or DeepSeek) that can be run locally via tools like Ollama.</dd>
         <dt>Localhost (<code>127.0.0.1</code> / <code>::1</code>) vs. <code>0.0.0.0</code></dt>
@@ -1203,6 +2093,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>Built-in offline reference manuals for Linux commands and system files (e.g., <code>man grep</code>).</dd>
         <dt>Markdown (<code>.md</code>)</dt>
         <dd>A lightweight plain-text formatting syntax (<code>#</code> for headings, <code>**bold**</code>, <code>`code`</code>) that engineers use for READMEs, docs, and notes.</dd>
+        <dt>Modal Editing</dt>
+        <dd>The Vim style of editing, where keys do different things depending on the mode: in Normal mode they're commands (<code>dw</code> deletes a word), in Insert mode they type text.</dd>
         <dt>Mount / Mount Point (<code>/mnt</code>, <code>/media</code>)</dt>
         <dd>Attaching a storage device (like a USB stick, external drive, or network share) to a directory in the Linux filesystem tree so you can access its files.</dd>
       </dl>
@@ -1241,6 +2133,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>An environment variable listing the directories (separated by <code>:</code>) that your shell searches whenever you type a command name.</dd>
         <dt>Permissions (<code>rwx</code>, <code>chmod</code>, <code>chown</code>)</dt>
         <dd>Linux's access-control rules defining who can <strong>r</strong>ead, <strong>w</strong>rite, or e<strong>x</strong>ecute a file or directory across its Owner, Group, and Everyone Else.</dd>
+        <dt>Persistence (Live USB)</dt>
+        <dd>A writable area on a live USB stick where the live system saves your changes (apps, files, settings) so they survive a reboot. Rufus and Ventoy can add one for Ubuntu- and Debian-based distros.</dd>
         <dt>PID (Process ID)</dt>
         <dd>A unique number Linux assigns to every running program so you can inspect or stop it.</dd>
         <dt>Pipe (<code>|</code>)</dt>
@@ -1263,6 +2157,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
 
       <div class="glossary-letter">Q</div>
       <dl>
+        <dt>QEMU</dt>
+        <dd>An open-source machine emulator and virtualizer. Paired with the kernel's KVM, it runs fast virtual machines on Linux; on its own, it can even emulate other CPU types (such as ARM on an Intel laptop).</dd>
         <dt>Quantization (<code>Q4</code>, <code>Q8</code>)</dt>
         <dd>Compressing an AI model's numerical weights (for example, from 16-bit down to 4-bit) so it fits in far less GPU VRAM or system RAM with minimal loss in quality.</dd>
       </dl>
@@ -1289,6 +2185,8 @@ cat ~/.ssh/id_ed25519.pub   # Paste into GitHub -&gt; Settings -&gt; SSH Keys</c
         <dd>The device and process that forwards network packets between your local network and the wider internet.</dd>
         <dt><code>rsync</code></dt>
         <dd>A fast, smart CLI tool for syncing files and folders locally or over SSH—it transfers only the changed parts of files and can resume interrupted transfers.</dd>
+        <dt>Rufus</dt>
+        <dd>A free, open-source Windows app (<code>rufus.ie</code>) that writes an <code>.iso</code> file onto a USB stick to make a bootable live USB or installer. It erases the whole stick first.</dd>
       </dl>
 
       <div class="glossary-letter">S</div>

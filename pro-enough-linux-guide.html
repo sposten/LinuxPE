@@ -418,10 +418,26 @@
       It's a zero-risk test drive—and a lifesaver for rescuing files off a machine whose main OS won't boot.
       (You can also run Linux in a Virtual Machine or via <strong>WSL2</strong> on Windows.)
     </p>
-    <p>
-      <strong>One catch: a live session forgets everything.</strong> The system on the stick is a read-only image, and everything you change (installed apps, files saved to the desktop, Wi-Fi passwords, settings) lives only in RAM and vanishes when you shut down. Perfect for a test drive or a rescue; save anything you want to keep to another drive or cloud storage before powering off.
-      <em>(Tools like <strong>Ventoy</strong> and <strong>Rufus</strong> can add a "persistence" area to the stick for many distros, including Ubuntu. It works, but it's slower and less robust than a real install.)</em>
-    </p>
+    <p><strong>Out of the box, a live session forgets everything.</strong> A standard live USB boots a read-only image, and everything you change (apps you install, files you save to the desktop, Wi-Fi passwords, settings) lives only in RAM and vanishes when you shut down. That's perfect for a test drive or a rescue. Save anything you want to keep to another drive or to cloud storage before you power off.</p>
+<p><strong>Want a stick that remembers? Give it a live, writable file system.</strong> A thumb drive doesn't have to be forgetful. There are two ways to do it:</p>
+<ul>
+<li><strong>Persistent live USB:</strong> the tool that writes the stick adds a second, writable partition, and the live system saves your changes there, so apps, files, and settings survive a reboot. Rufus and Ventoy (below) can set this up for Ubuntu- and Debian-based distros. It's handy for a portable toolkit, though it's slower and less robust than a real install.</li>
+<li><strong>Full install onto a USB drive:</strong> boot the live USB, run the normal installer, and pick a <em>second</em> USB drive (a fast USB SSD works best) as the install target. You get an ordinary, fully writable Linux system you can carry between computers. <em>(Watch the installer's boot loader setting so it lands on the USB drive, not your laptop's internal disk.)</em></li>
+</ul>
+<h3>Making the Stick: Rufus (and Friends)</h3>
+<p>On Windows, most engineers build live USBs with <strong>Rufus</strong> (<code>rufus.ie</code>), a small, free, open-source app that has been the go-to tool since 2011. There's nothing to install: download the <code>.exe</code>, run it (it asks for administrator rights), and:</p>
+<ol>
+<li>Pick your USB stick under <strong>Device</strong>.</li>
+<li>Click <strong>SELECT</strong> and choose the distro's <code>.iso</code>. The check-mark button next to it calculates the file's SHA-256 checksum, so you can compare it with the one on the distro's download page and know the download isn't corrupted.</li>
+<li>Want persistence? For Ubuntu- and Debian-based distros, set <strong>Persistent partition size</strong> above 0.</li>
+<li>Leave the partition settings Rufus picks from the ISO (usually <strong>GPT</strong> + <strong>UEFI</strong> for any modern PC; <strong>MBR</strong> is for old BIOS-only machines), and click <strong>START</strong>. If it asks about <strong>ISO Image mode</strong> vs. <strong>DD Image mode</strong>, take the recommended ISO mode, and try DD only if the stick won't boot.</li>
+</ol>
+<p>IT folks also use Rufus to make Windows 11 installers, with options to skip some of Windows setup's requirements, such as signing in with a Microsoft account.</p>
+<div class="callout caution">
+<strong class="label">Rufus Erases the Entire USB Drive</strong>
+Not just enough space for the ISO: everything on the stick. Back up anything on the stick first, and double-check the <strong>Device</strong> dropdown before you click START. (By default it only lists removable drives, which protects your internal disk.)
+</div>
+<p><strong>Not on Windows?</strong> Rufus is Windows-only. <strong>balenaEtcher</strong> is a simple point-and-click equivalent for Windows, macOS, and Linux, GNOME's <strong>Disks</strong> app can "Restore Disk Image" onto a stick, and <strong>Ventoy</strong> (Windows and Linux) turns one USB drive into a menu of as many ISOs as you copy onto it.</p>
 
     <div class="callout note">
       <strong class="label">Try It Yourself (2 mins)</strong>
@@ -917,9 +933,11 @@ nano ~/.bashrc                  # 2. Add your export, alias, and function lines 
 source ~/.bashrc                # 3. Reload it in the current terminal (new terminals load it automatically)</code></pre>
 <p><em>(You'll also meet <code>~/.bash_profile</code> or <code>~/.profile</code>, which run once at <strong>login</strong>, such as when you SSH in. Most distros have them load <code>~/.bashrc</code> too, so <code>~/.bashrc</code> is the right home for your personal setup.)</em></p>
 <h2>16. Terminal Text Editors (<code>nano</code> &amp; <code>vim</code>/<code>neovim</code>)</h2>
-<p>When you're SSH'd into a server and need to fix a config file, VS Code isn't there.
-- <strong>Day 1 — <code>nano</code>:</strong> Friendly, shows shortcuts right at the bottom (<code>Ctrl+O</code> to save, <code>Ctrl+X</code> to exit).
-- <strong>For Life — <code>vim</code> / <code>neovim</code>:</strong> Installed on practically every server on Earth. Learn 4 survival commands: press <code>i</code> to type (Insert mode), <code>Esc</code> to leave Insert mode, <code>:wq</code> to save &amp; quit, and <strong><code>:q!</code> to quit without saving</strong> (yes, everyone gets trapped in Vim at least once!).</p>
+<p>When you're SSH'd into a server and need to fix a config file, VS Code isn't there.</p>
+<ul>
+<li><strong>Day 1 — <code>nano</code>:</strong> Friendly, shows shortcuts right at the bottom (<code>Ctrl+O</code> to save, <code>Ctrl+X</code> to exit).</li>
+<li><strong>For Life — <code>vim</code> / <code>neovim</code>:</strong> Installed on practically every server on Earth. Learn 4 survival commands: press <code>i</code> to type (Insert mode), <code>Esc</code> to leave Insert mode, <code>:wq</code> to save &amp; quit, and <strong><code>:q!</code> to quit without saving</strong> (yes, everyone gets trapped in Vim at least once!).</li>
+</ul>
 <h3>Why Do So Many Veteran Engineers Swear by <code>vi</code>?</h3>
 <p><code>vi</code> (and its modern descendants Vim and Neovim) looks hostile at first. Ask an engineer who's used it for twenty years why they stay, and you'll hear some version of these:</p>
 <ul>
@@ -2115,6 +2133,8 @@ sudo pacman -S --needed git curl base-devel htop ripgrep jq</code></pre>
         <dd>An environment variable listing the directories (separated by <code>:</code>) that your shell searches whenever you type a command name.</dd>
         <dt>Permissions (<code>rwx</code>, <code>chmod</code>, <code>chown</code>)</dt>
         <dd>Linux's access-control rules defining who can <strong>r</strong>ead, <strong>w</strong>rite, or e<strong>x</strong>ecute a file or directory across its Owner, Group, and Everyone Else.</dd>
+        <dt>Persistence (Live USB)</dt>
+        <dd>A writable area on a live USB stick where the live system saves your changes (apps, files, settings) so they survive a reboot. Rufus and Ventoy can add one for Ubuntu- and Debian-based distros.</dd>
         <dt>PID (Process ID)</dt>
         <dd>A unique number Linux assigns to every running program so you can inspect or stop it.</dd>
         <dt>Pipe (<code>|</code>)</dt>
@@ -2165,6 +2185,8 @@ sudo pacman -S --needed git curl base-devel htop ripgrep jq</code></pre>
         <dd>The device and process that forwards network packets between your local network and the wider internet.</dd>
         <dt><code>rsync</code></dt>
         <dd>A fast, smart CLI tool for syncing files and folders locally or over SSH—it transfers only the changed parts of files and can resume interrupted transfers.</dd>
+        <dt>Rufus</dt>
+        <dd>A free, open-source Windows app (<code>rufus.ie</code>) that writes an <code>.iso</code> file onto a USB stick to make a bootable live USB or installer. It erases the whole stick first.</dd>
       </dl>
 
       <div class="glossary-letter">S</div>

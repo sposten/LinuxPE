@@ -67,7 +67,25 @@ Live USBs are awesome for two reasons:
 1. **Zero-risk test drives:** Check if your Wi-Fi, touchpad, and graphics work before installing.
 2. **Digital first-aid kit:** If your main OS ever refuses to boot, you can boot from a Linux Live USB to rescue your files off the hard drive.
 
-**One catch: a live session forgets everything.** The system on the stick is a read-only image, and everything you change (apps you install, files you save to the desktop, Wi-Fi passwords, settings) lives only in RAM and vanishes the moment you shut down. That's perfect for a test drive or a rescue, and a poor way to live day to day. Save anything you want to keep to another drive or to cloud storage before you power off. *(If you want a portable Linux that remembers, tools like **Ventoy** and **Rufus** can add a "persistence" area to the stick for many distros, including Ubuntu. It works, but it's slower and less robust than a real install.)*
+**Out of the box, a live session forgets everything.** A standard live USB boots a read-only image, and everything you change (apps you install, files you save to the desktop, Wi-Fi passwords, settings) lives only in RAM and vanishes when you shut down. That's perfect for a test drive or a rescue. Save anything you want to keep to another drive or to cloud storage before you power off.
+
+**Want a stick that remembers? Give it a live, writable file system.** A thumb drive doesn't have to be forgetful. There are two ways to do it:
+- **Persistent live USB:** the tool that writes the stick adds a second, writable partition, and the live system saves your changes there, so apps, files, and settings survive a reboot. Rufus and Ventoy (below) can set this up for Ubuntu- and Debian-based distros. It's handy for a portable toolkit, though it's slower and less robust than a real install.
+- **Full install onto a USB drive:** boot the live USB, run the normal installer, and pick a *second* USB drive (a fast USB SSD works best) as the install target. You get an ordinary, fully writable Linux system you can carry between computers. *(Watch the installer's boot loader setting so it lands on the USB drive, not your laptop's internal disk.)*
+
+#### Making the Stick: Rufus (and Friends)
+On Windows, most engineers build live USBs with **Rufus** (`rufus.ie`), a small, free, open-source app that has been the go-to tool since 2011. There's nothing to install: download the `.exe`, run it (it asks for administrator rights), and:
+1. Pick your USB stick under **Device**.
+2. Click **SELECT** and choose the distro's `.iso`. The check-mark button next to it calculates the file's SHA-256 checksum, so you can compare it with the one on the distro's download page and know the download isn't corrupted.
+3. Want persistence? For Ubuntu- and Debian-based distros, set **Persistent partition size** above 0.
+4. Leave the partition settings Rufus picks from the ISO (usually **GPT** + **UEFI** for any modern PC; **MBR** is for old BIOS-only machines), and click **START**. If it asks about **ISO Image mode** vs. **DD Image mode**, take the recommended ISO mode, and try DD only if the stick won't boot.
+
+IT folks also use Rufus to make Windows 11 installers, with options to skip some of Windows setup's requirements, such as signing in with a Microsoft account.
+
+> [!CAUTION]
+> **Rufus Erases the Entire USB Drive:** not just enough space for the ISO, but everything on the stick. Back up anything on the stick first, and double-check the **Device** dropdown before you click START. (By default it only lists removable drives, which protects your internal disk.)
+
+**Not on Windows?** Rufus is Windows-only. **balenaEtcher** is a simple point-and-click equivalent for Windows, macOS, and Linux, GNOME's **Disks** app can "Restore Disk Image" onto a stick, and **Ventoy** (Windows and Linux) turns one USB drive into a menu of as many ISOs as you copy onto it.
 
 *(Bonus: You can also run Linux inside a Virtual Machine like VirtualBox/UTM, or use **WSL2** on Windows to get a real Linux terminal side-by-side with Windows.)*
 
@@ -1495,6 +1513,7 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 - **Packet Capture (`.pcap`):** A recorded file of raw network traffic captured by tools like `tcpdump` or Wireshark for debugging and analysis.
 - **PATH (`$PATH`):** An environment variable listing the directories (separated by `:`) that your shell searches whenever you type a command name.
 - **Permissions (`rwx`, `chmod`, `chown`):** Linux's access-control rules defining who can **r**ead, **w**rite, or e**x**ecute a file or directory across its Owner, Group, and Everyone Else.
+- **Persistence (Live USB):** A writable area on a live USB stick where the live system saves your changes (apps, files, settings) so they survive a reboot. Rufus and Ventoy can add one for Ubuntu- and Debian-based distros.
 - **PID (Process ID):** A unique number Linux assigns to every running program so you can inspect or stop it.
 - **Pipe (`|`):** A shell operator that takes the output (`stdout`) of one command and feeds it directly as the input (`stdin`) of the next command.
 - **Plain Text:** Unencrypted, human-readable text. Great for config files; dangerous for passwords sent over a network.
@@ -1520,6 +1539,7 @@ Every technical term, acronym, and piece of Linux jargon mentioned in this guide
 - **`root` vs. `/` vs. `/root`:** Three related terms: `root` is the all-powerful superuser account (UID 0); `/` is the top-level root directory of the entire filesystem; `/root` is the `root` user's private home directory.
 - **Router / Routing:** The device and process that forwards network packets between your local network and the wider internet.
 - **`rsync`:** A fast, smart CLI tool for syncing files and folders locally or over SSH—it transfers only the changed parts of files and can resume interrupted transfers.
+- **Rufus:** A free, open-source Windows app (`rufus.ie`) that writes an `.iso` file onto a USB stick to make a bootable live USB or installer. It erases the whole stick first.
 
 ### S
 - **Sandbox:** An isolated environment that restricts what a program can access on your system to limit bugs or security damage.

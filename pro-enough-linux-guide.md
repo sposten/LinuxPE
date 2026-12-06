@@ -794,7 +794,7 @@ sudo ufw allow 80,443/tcp     # Allow HTTP and HTTPS
 sudo ufw enable
 sudo ufw status               # Confirm the rules
 ```
-*(Cloud servers often have a second firewall in the provider's web console, sometimes called a "security group." If `ufw` is open and it still hangs, check there. Fedora and RHEL use **`firewalld`** instead of `ufw`: `sudo firewall-cmd --add-service=http --permanent`.)*
+*(Cloud servers often have a second firewall in the provider's web console, sometimes called a "security group." If `ufw` is open and it still hangs, check there. Fedora and RHEL use **`firewalld`** instead of `ufw`: `sudo firewall-cmd --permanent --add-service=http --add-service=https && sudo firewall-cmd --reload`—without `--reload`, `--permanent` rules only save to disk and don't take effect on the live firewall.)*
 
 > [!WARNING]
 > **Docker skips the line.** Ports you publish with `docker run -p` **bypass `ufw` rules entirely**, so a database you thought was blocked can be wide open to the internet. Publish to `127.0.0.1:5432:5432` when only the server itself needs it.

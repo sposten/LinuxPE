@@ -352,11 +352,11 @@ The huge problem? **FTP and Telnet sent everything in plain text**—your userna
 - **Interactive secure file transfer with `sftp`:**
   Looks and feels like classic FTP (`ls`, `cd`, `get`, `put`), except everything runs safely inside an encrypted SSH tunnel.
 - **The Pro Move — `rsync` over SSH:**
-  Syncs entire folders between machines, only transfers the *changed* parts of files, compresses data on the fly, and can resume if your Wi-Fi drops:
+  Syncs entire folders between machines, only transfers the *changed* parts of files, compresses data on the fly, and (with `-P`) shows progress and keeps partial files so interrupted transfers actually resume if your Wi-Fi drops:
   ```bash
-  rsync -avz ./project/ alex@192.168.1.50:/home/alex/project/
+  rsync -avzP ./project/ alex@192.168.1.50:/home/alex/project/
   ```
-  **Watch the trailing slash!** `./project/` copies the folder's *contents*, while `./project` (no slash) copies the folder itself, so you'd end up with `project/project/`. Add `--dry-run` to preview what will happen first.
+  **Watch the trailing slash!** `./project/` copies the folder's *contents*, while `./project` (no slash) copies the folder itself, so you'd end up with `project/project/`. (`-P` is shorthand for `--partial --progress`; without it, `rsync` deletes half-copied files on disconnect.) Add `--dry-run` to preview what will happen first.
 
 ---
 
@@ -1359,7 +1359,7 @@ Grouped by job. When you need more than one line, the section number tells you w
 | Does it answer? | `curl -I http://<host>` | Headers only |
 | Remote terminal | `ssh user@host` | Encrypted remote login |
 | Copy over SSH | `scp file user@host:/path/` | `-r` for folders |
-| Sync over SSH | `rsync -avz ./src/ user@host:/dst/` | Mind the trailing slash |
+| Sync over SSH | `rsync -avzP ./src/ user@host:/dst/` | Mind the trailing slash; `-P` resumes & shows progress |
 | Keep a session alive | `tmux new -s work` / `tmux attach -t work` | Detach: `Ctrl+B`, then `d` |
 | Firewall | `sudo ufw status` / `sudo ufw allow <port>` | Allow SSH **before** enabling |
 

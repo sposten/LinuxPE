@@ -61,7 +61,7 @@ Think of the Linux kernel as an engine. Different distros are just different car
 > **Can't decide?** Start with **Ubuntu** or **Fedora** (or **Linux Mint** if you want a Windows-like desktop). You can always distro-hop later—the core terminal skills transfer 95% identically across all of them.
 
 #### Try Before You Commit: Live OS Thumb Drives
-One of Linux's coolest party tricks is the **Live USB**. You can flash a Linux `.iso` file onto a regular USB thumb drive, reboot your computer, and boot directly into a full, working Linux desktop **without touching or erasing Windows or macOS on your hard drive**.
+One of Linux's coolest party tricks is the **Live USB**. On any standard PC, you can flash a Linux `.iso` file onto a regular USB thumb drive, reboot your computer, and boot directly into a full, working Linux desktop **without touching or erasing Windows on your hard drive**. *(On Apple Silicon Macs—M1 and newer—standard Linux Live USBs won't boot; run Linux in a lightweight VM like **UTM** instead, or check out **Asahi Linux** for native installs.)*
 
 Live USBs are awesome for two reasons:
 1. **Zero-risk test drives:** Check if your Wi-Fi, touchpad, and graphics work before installing.
@@ -85,7 +85,7 @@ IT folks also use Rufus to make Windows 11 installers, with options to skip some
 > [!CAUTION]
 > **Rufus Erases the Entire USB Drive:** not just enough space for the ISO, but everything on the stick. Back up anything on the stick first, and double-check the **Device** dropdown before you click START. (By default it only lists removable drives, which protects your internal disk.)
 
-**Not on Windows?** Rufus is Windows-only. **balenaEtcher** is a simple point-and-click equivalent for Windows, macOS, and Linux, GNOME's **Disks** app can "Restore Disk Image" onto a stick, and **Ventoy** (Windows and Linux) turns one USB drive into a menu of as many ISOs as you copy onto it.
+**Not on Windows?** Rufus is Windows-only. **balenaEtcher** is a simple point-and-click equivalent for Windows, macOS (great for flashing a stick for a PC or Raspberry Pi), and Linux; GNOME's **Disks** app can "Restore Disk Image" onto a stick; and **Ventoy** (Windows and Linux) turns one USB drive into a menu of as many ISOs as you copy onto it.
 
 *(Bonus: You can also run Linux inside a Virtual Machine like VirtualBox/UTM, or use **WSL2** on Windows to get a real Linux terminal side-by-side with Windows.)*
 

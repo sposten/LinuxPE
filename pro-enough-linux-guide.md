@@ -1006,16 +1006,16 @@ df -h ~          # Check free disk space (models take 2 GB to 40+ GB each!)
 **The "Pro Enough" Model-Sizing Rules of Thumb:**
 1. **VRAM is King:** If a model fits **100% inside your GPU's VRAM**, it runs blazing fast (30–100+ tokens/sec). If it spills over into regular System RAM, it still works—just much slower.
 2. **Watch the Quantization (`Q4`):** Most Ollama models default to **4-bit quantization (`Q4_K_M`)**, which shrinks model size dramatically with minimal quality loss. As a quick rule of thumb:
-   - **Memory needed (GB) ≈ Parameter Count (in Billions) × 0.7 + 2 GB** (the extra ~2 GB covers context window + OS breathing room).
+   - **Memory needed (GB) ≈ Parameter Count (in Billions) × 0.7 + 2 GB** (the extra ~2 GB covers a typical short context window + OS breathing room; larger context lengths like `32k+` for coding agents grow the KV cache and need several extra GB).
    - Example: A **7B** model at `Q4` needs roughly `7 × 0.7 + 2 ≈ 7 GB` of VRAM/RAM.
 3. **Verify the Split:** While a model is running, open a second terminal and run `ollama ps`. Look at the `PROCESSOR` column—`100% GPU` means it fits cleanly; `40%/60% CPU/GPU` means it's spilling into RAM (try a smaller model size if it feels sluggish).
 
 | Your Hardware | Sweet-Spot Model Size | What to Expect |
 | :--- | :--- | :--- |
 | **8–16 GB RAM (CPU-only, no discrete GPU)** | **1B – 4B** (e.g., `3b` / `4b` models) | Fast enough for quick coding Q&A, summaries, and offline experiments. |
-| **8 GB GPU VRAM** (or 16–32 GB RAM) | **7B – 9B** (e.g., `qwen3:8b`, `llama3.1:8b`) | The everyday developer sweet spot—great quality and snappy on a single mid-range GPU. |
-| **16 GB GPU VRAM** (or 32+ GB RAM) | **14B – 24B** (e.g., `14b` coding/reasoning models) | Noticeably stronger coding & debugging accuracy while still fitting in VRAM. |
-| **24+ GB GPU VRAM** (e.g., RTX 3090/4090 or workstation) | **32B+** | Near cloud-grade local coding and reasoning with full privacy. |
+| **8 GB GPU VRAM** (or 16–32 GB RAM) | **7B – 8B** (e.g., `qwen3:8b`, `llama3.1:8b`) | The everyday developer sweet spot—great quality and snappy on a single mid-range GPU. |
+| **16 GB GPU VRAM** (or 32+ GB RAM) | **12B – 14B** (e.g., `14b` coding/reasoning models) | Noticeably stronger coding & debugging accuracy while still fitting in VRAM. |
+| **24 GB GPU VRAM** (e.g., RTX 3090/4090) | **24B – 32B** (`32b` is tight at long context; `32B+` wants 32–48+ GB) | Near cloud-grade local coding and reasoning with full privacy. |
 
 > [!TIP]
 > **Pick the right specialist:** General models are great for brainstorming, while coding-tuned models (look for `coder` in the name) punch way above their weight class for code generation, refactoring, and explaining stack traces. New models land every few months, so browse **`ollama.com/library`** (sort by popular, filter by size) to see what's current before you pull.

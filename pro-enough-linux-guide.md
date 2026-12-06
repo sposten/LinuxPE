@@ -1155,8 +1155,10 @@ Visit a software download page on Linux and you'll often see five different butt
 | **Distro Package Manager** (`apt`, `dnf`, `pacman`) | Official curated packages | **Always check here first** for CLI tools, libraries, and core apps. |
 | **Flatpak** (via Flathub) | Universal sandboxed desktop apps | **Best default for GUI apps** (Discord, Spotify, OBS) across almost any distro. |
 | **`.deb` / `.rpm`** | Native installer files | `.deb` is for Ubuntu/Debian/Mint (`sudo apt install ./file.deb`); `.rpm` is for Fedora/RHEL (`sudo dnf install ./file.rpm`). |
-| **AppImage** | Portable single-file app | Download, make executable (`chmod +x App.AppImage`), and run—no install step! |
+| **AppImage** | Portable single-file app | Download, make executable (`chmod +x App.AppImage`), and run—no install step (needs `libfuse2t64` on Ubuntu 24.04+). |
 | **Snap** | Canonical's universal format | Built into Ubuntu; auto-updates in the background (works fine, though many devs prefer Flatpak). |
+
+*(Ubuntu AppImage gotcha: Ubuntu 22.04+ ships FUSE 3 instead of FUSE 2, so AppImages often fail with `error loading libfuse.so.2`. Install `sudo apt install libfuse2t64` on Ubuntu 24.04+—or `libfuse2` on 22.04—or run `./App.AppImage --appimage-extract-and-run`. **Do not** run `sudo apt install fuse`, which conflicts with `fuse3` and can remove your desktop!)*
 
 #### Flatpak: One App Store for Every Distro
 Your distro's package manager (Section 12) shares one set of libraries across the whole system, which is ideal for command-line tools and servers. Desktop apps have different needs: you often want the newest version even on a conservative distro, and a random app shouldn't be able to read your whole home folder. **Flatpak** handles both:

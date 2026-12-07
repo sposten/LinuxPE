@@ -600,12 +600,12 @@ echo "That costs \$5"      # Escape a single special character      -> That cost
 
 #### Watching & Paging Through Text (`less`, `head`, `tail -f`)
 ```bash
-less /var/log/syslog       # Scroll a big file (/ to search, q to quit)
+less /etc/services         # Scroll a big file (/ to search, q to quit)
 head -n 20 data.csv        # First 20 lines
 tail -n 50 app.log         # Last 50 lines
 tail -f app.log            # FOLLOW the file live as new lines are written (Ctrl+C to stop)
 ```
-*(`tail -f` in one terminal while you poke your app in another is one of the most useful debugging habits there is.)*
+*(`tail -f` in one terminal while you poke your app in another is one of the most useful debugging habits there is. Looking for system logs instead? Most modern distros—Debian 12+, Fedora, Arch, and minimal Ubuntu—replaced `/var/log/syslog` with `systemd-journald`, which you read with `journalctl` in Section 19.)*
 
 > [!NOTE]
 > **Try It Yourself (2 mins):**

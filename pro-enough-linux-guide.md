@@ -704,11 +704,19 @@ Host prod
 ```
 
 #### Lock the Front Door: Turn Off Password Logins
-Remember the bots guessing passwords 24/7? Once your key login works, tell the **server** to stop accepting passwords entirely. On the server, edit `/etc/ssh/sshd_config` (with `sudo`) and set:
+Remember the bots guessing passwords 24/7? Once your key login works, tell the **server** to stop accepting passwords entirely. On modern Linux distros (Ubuntu 22.04+, Debian 12+, Fedora, RHEL 9+), `/etc/ssh/sshd_config` starts with `Include /etc/ssh/sshd_config.d/*.conf`—and OpenSSH uses **first-match-wins**. If your cloud host dropped `PasswordAuthentication yes` into `/etc/ssh/sshd_config.d/50-cloud-init.conf`, editing the main file lower down is silently ignored!
+
+Create an early-sorting drop-in file instead (`sudo nano /etc/ssh/sshd_config.d/00-hardening.conf`) and disable both standard and PAM keyboard-interactive password logins:
 ```text
 PasswordAuthentication no
+KbdInteractiveAuthentication no
 ```
-Then run `sudo systemctl restart ssh` (it's called `sshd` on Fedora/RHEL). **Keep your current session open and test a new login in a second terminal before you log out**, so a typo can't lock you out.
+Test the syntax, confirm OpenSSH's *effective* settings really switched to `no`, and then reload (`sshd` on Fedora/RHEL):
+```bash
+sudo sshd -t && sudo sshd -T | grep -E '^(password|kbdinteractive)authentication'
+sudo systemctl reload ssh
+```
+**Keep your current session open and test a new login in a second terminal before you log out**, so a typo can't lock you out.
 
 ---
 

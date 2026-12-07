@@ -1038,11 +1038,14 @@ When an API call mysteriously times out, a firewall silently drops traffic, or y
 - **`tcpdump`** is its lightweight CLI cousin—perfect for capturing traffic on a headless remote server into a `.pcap` file, then copying that file to your laptop with `scp` to inspect in Wireshark!
 
 ```bash
-# Install on Ubuntu/Debian
+# Install on Ubuntu/Debian (choose "Yes" when asked if non-superusers can capture packets)
 sudo apt install wireshark tcpdump
 
+# Accepted the default "No" by mistake? Re-run the prompt and pick "Yes":
+sudo dpkg-reconfigure wireshark-common
+
 # Add your user to the wireshark group so you don't run the GUI as root (log out/in after)
-sudo usermod -aG wireshark $USER
+sudo usermod -aG wireshark "$USER"
 
 # Quick CLI capture on a remote server (saves 100 packets on port 443)
 sudo tcpdump -i any port 443 -c 100 -w capture.pcap

@@ -1074,7 +1074,7 @@ These are the tools you'll see on almost every senior engineer's Linux setup wit
 | **`shellcheck`** | Bash script linter | Catches quoting bugs and typos in your scripts before they run. |
 | **`ncdu`** | Disk-usage explorer | An interactive `du`: drill into folders to find exactly what's eating your disk. |
 
-*(Name gotcha: on Debian/Ubuntu, `fd` and `bat` install as **`fd-find`** and **`bat`** but the commands are called **`fdfind`** and **`batcat`**. Add `alias fd=fdfind` and `alias bat=batcat` to your `~/.bashrc`.)*
+*(Name gotcha: on Debian/Ubuntu, `fd` and `bat` install as **`fd-find`** and **`bat`** but the binaries are named **`fdfind`** and **`batcat`**. Instead of shell aliases—which only work interactively and break scripts, `fzf` previews, and editor plugins—create symlinks in `~/.local/bin` (from Section 15): `mkdir -p ~/.local/bin && ln -s "$(command -v fdfind)" ~/.local/bin/fd && ln -s "$(command -v batcat)" ~/.local/bin/bat`.)*
 
 ---
 

@@ -414,7 +414,8 @@
 
     <h3>Try Before You Commit: Live OS Thumb Drives</h3>
     <p>
-      Flash a Linux <code>.iso</code> onto a USB stick, reboot, and run a full working Linux desktop <strong>without touching Windows or macOS on your hard drive</strong>.
+      On any standard PC, flash a Linux <code>.iso</code> onto a USB stick, reboot, and run a full working Linux desktop <strong>without touching Windows on your hard drive</strong>.
+      <em>(Apple Silicon Macs, M1 and newer, won't boot standard Linux live USBs: use a VM like <strong>UTM</strong>, or <strong>Asahi Linux</strong> for a native install.)</em>
       It's a zero-risk test drive—and a lifesaver for rescuing files off a machine whose main OS won't boot.
       (You can also run Linux in a Virtual Machine or via <strong>WSL2</strong> on Windows.)
     </p>
@@ -437,7 +438,7 @@
 <strong class="label">Rufus Erases the Entire USB Drive</strong>
 Not just enough space for the ISO: everything on the stick. Back up anything on the stick first, and double-check the <strong>Device</strong> dropdown before you click START. (By default it only lists removable drives, which protects your internal disk.)
 </div>
-<p><strong>Not on Windows?</strong> Rufus is Windows-only. <strong>balenaEtcher</strong> is a simple point-and-click equivalent for Windows, macOS, and Linux, GNOME's <strong>Disks</strong> app can "Restore Disk Image" onto a stick, and <strong>Ventoy</strong> (Windows and Linux) turns one USB drive into a menu of as many ISOs as you copy onto it.</p>
+<p><strong>Not on Windows?</strong> Rufus is Windows-only. <strong>balenaEtcher</strong> is a simple point-and-click equivalent for Windows, macOS (handy for flashing a stick for a PC or Raspberry Pi), and Linux; GNOME's <strong>Disks</strong> app can "Restore Disk Image" onto a stick, and <strong>Ventoy</strong> (Windows and Linux) turns one USB drive into a menu of as many ISOs as you copy onto it.</p>
 
     <div class="callout note">
       <strong class="label">Try It Yourself (2 mins)</strong>
@@ -590,9 +591,9 @@ scp report.pdf alex@192.168.1.50:/home/alex/
 # Interactive encrypted file transfer
 sftp alex@192.168.1.50
 
-# Fast, resumable folder sync over SSH
-rsync -avz ./project/ alex@192.168.1.50:/home/alex/proj/</code></pre>
-    <p><strong>Watch the trailing slash!</strong> <code>./project/</code> copies the folder's <em>contents</em>; <code>./project</code> copies the folder itself (giving you <code>proj/project/</code>). Add <code>--dry-run</code> to preview first.</p>
+# Fast, resumable folder sync over SSH (-P shows progress and keeps partial files)
+rsync -avzP ./project/ alex@192.168.1.50:/home/alex/proj/</code></pre>
+    <p><strong>Watch the trailing slash!</strong> <code>./project/</code> copies the folder's <em>contents</em>; <code>./project</code> copies the folder itself (giving you <code>proj/project/</code>). <code>-P</code> is short for <code>--partial --progress</code>; without it, <code>rsync</code> deletes half-copied files when the connection drops. Add <code>--dry-run</code> to preview first.</p>
 
     <div class="part-header">Part 2: Two Big Concepts Before Anything Else</div>
 
@@ -883,11 +884,11 @@ echo &quot;Hello $USER&quot;         # Double quotes: variables ARE filled in  -
 echo 'Hello $USER'         # Single quotes: everything is literal   -&gt; Hello $USER
 echo &quot;That costs \$5&quot;      # Escape a single special character      -&gt; That costs $5</code></pre>
 <h3>Watching &amp; Paging Through Text (<code>less</code>, <code>head</code>, <code>tail -f</code>)</h3>
-<pre><code>less /var/log/syslog       # Scroll a big file (/ to search, q to quit)
+<pre><code>less /etc/services         # Scroll a big file (/ to search, q to quit)
 head -n 20 data.csv        # First 20 lines
 tail -n 50 app.log         # Last 50 lines
 tail -f app.log            # FOLLOW the file live as new lines are written (Ctrl+C to stop)</code></pre>
-<p><em>(<code>tail -f</code> in one terminal while you poke your app in another is one of the most useful debugging habits there is.)</em></p>
+<p><em>(<code>tail -f</code> in one terminal while you poke your app in another is one of the most useful debugging habits there is. Looking for system logs instead? Most modern distros (Debian 12+, Fedora, Arch, and minimal Ubuntu) replaced <code>/var/log/syslog</code> with <code>systemd-journald</code>, which you read with <code>journalctl</code> in Section 19.)</em></p>
 <div class="callout note">
 <strong class="label">Try It Yourself (2 mins)</strong>
 <pre><code>ls /nope; echo &quot;exit code: $?&quot;          # Non-zero: it failed
@@ -958,9 +959,13 @@ ssh-copy-id alex@192.168.1.50                   # Copies your public key to a se
     User alex
     Port 2222</code></pre>
 <h3>Lock the Front Door: Turn Off Password Logins</h3>
-<p>Remember the bots guessing passwords 24/7? Once your key login works, tell the <strong>server</strong> to stop accepting passwords entirely. On the server, edit <code>/etc/ssh/sshd_config</code> (with <code>sudo</code>) and set:</p>
-<pre><code>PasswordAuthentication no</code></pre>
-<p>Then run <code>sudo systemctl restart ssh</code> (it's called <code>sshd</code> on Fedora/RHEL). <strong>Keep your current session open and test a new login in a second terminal before you log out</strong>, so a typo can't lock you out.</p>
+<p>Remember the bots guessing passwords 24/7? Once your key login works, tell the <strong>server</strong> to stop accepting passwords entirely. On modern distros (Ubuntu 22.04+, Debian 12+, Fedora, RHEL 9+), <code>/etc/ssh/sshd_config</code> starts with <code>Include /etc/ssh/sshd_config.d/*.conf</code>, and OpenSSH uses <strong>first-match-wins</strong>: if your cloud host dropped <code>PasswordAuthentication yes</code> into <code>sshd_config.d/50-cloud-init.conf</code>, editing the main file is silently ignored. Create an early-sorting drop-in instead (<code>sudo nano /etc/ssh/sshd_config.d/00-hardening.conf</code>):</p>
+<pre><code>PasswordAuthentication no
+KbdInteractiveAuthentication no</code></pre>
+<p>Test the syntax, confirm the <em>effective</em> settings say <code>no</code>, then reload (<code>sshd</code> on Fedora/RHEL):</p>
+<pre><code>sudo sshd -t &amp;&amp; sudo sshd -T | grep -E '^(password|kbdinteractive)authentication'
+sudo systemctl reload ssh</code></pre>
+<p><strong>Keep your current session open and test a new login in a second terminal before you log out</strong>, so a typo can't lock you out.</p>
 <hr />
 <h2>Running a Real Server: Tools That Work Together (Sections 18–25)</h2>
 <p>Here's a situation you'll meet early in your career: someone hands you a fresh <strong>Ubuntu cloud server</strong> (we'll call it <code>web1</code>) and asks you to put a small website on it and keep it running. The next eight sections walk through that job in order. Each one starts with a <strong>problem</strong>, shows the commands and <strong>what you'll see</strong>, and points out <strong>which tools team up</strong>.</p>
@@ -1009,7 +1014,7 @@ Content-Type: text/html</code></pre>
 sudo ufw allow 80,443/tcp     # Allow HTTP and HTTPS
 sudo ufw enable
 sudo ufw status               # Confirm the rules</code></pre>
-<p><em>(Cloud servers often have a second firewall in the provider's web console, sometimes called a "security group." If <code>ufw</code> is open and it still hangs, check there. Fedora and RHEL use <strong><code>firewalld</code></strong> instead of <code>ufw</code>: <code>sudo firewall-cmd --add-service=http --permanent</code>.)</em></p>
+<p><em>(Cloud servers often have a second firewall in the provider's web console, sometimes called a "security group." If <code>ufw</code> is open and it still hangs, check there. Fedora and RHEL use <strong><code>firewalld</code></strong> instead of <code>ufw</code>: <code>sudo firewall-cmd --permanent --add-service=http --add-service=https &amp;&amp; sudo firewall-cmd --reload</code>; without <code>--reload</code>, <code>--permanent</code> rules are only saved to disk.)</em></p>
 <div class="callout caution">
 <strong class="label">Docker skips the line.</strong>
 Ports you publish with <code>docker run -p</code> <strong>bypass <code>ufw</code> rules entirely</strong>, so a database you thought was blocked can be wide open to the internet. Publish to <code>127.0.0.1:5432:5432</code> when only the server itself needs it.
@@ -1198,7 +1203,7 @@ rocm-smi         # AMD GPU VRAM (if using ROCm)
 df -h ~          # Free disk space (models take 2 GB to 40+ GB each)</code></pre>
     <ul>
       <li><strong>VRAM is King:</strong> Fitting 100% inside GPU VRAM = blazing fast (30–100+ tokens/sec). Spilling into System RAM still works, just much slower.</li>
-      <li><strong>Quick Sizing Rule (<code>Q4_K_M</code> default):</strong> <code>Memory (GB) ≈ Parameters (B) × 0.7 + 2 GB</code> (so a 7B model needs ~7 GB).</li>
+      <li><strong>Quick Sizing Rule (<code>Q4_K_M</code> default):</strong> <code>Memory (GB) ≈ Parameters (B) × 0.7 + 2 GB</code> (so a 7B model needs ~7 GB). Long context windows (32k+ for coding agents) grow the KV cache and need several GB more.</li>
       <li><strong>Verify with <code>ollama ps</code>:</strong> Look for <code>100% GPU</code> in the <code>PROCESSOR</code> column; if it splits across CPU/GPU and feels slow, step down one model size.</li>
     </ul>
     <table>
@@ -1207,9 +1212,9 @@ df -h ~          # Free disk space (models take 2 GB to 40+ GB each)</code></pre
       </thead>
       <tbody>
         <tr><td><strong>8–16 GB RAM (CPU-only)</strong></td><td><strong>1B – 4B</strong></td><td>Fast enough for quick coding Q&amp;A, summaries, and offline experiments.</td></tr>
-        <tr><td><strong>8 GB GPU VRAM</strong> (or 16–32 GB RAM)</td><td><strong>7B – 9B</strong></td><td>The everyday developer sweet spot—great quality and snappy on a mid-range GPU.</td></tr>
-        <tr><td><strong>16 GB GPU VRAM</strong> (or 32+ GB RAM)</td><td><strong>14B – 24B</strong></td><td>Stronger coding &amp; debugging accuracy while still fitting cleanly in VRAM.</td></tr>
-        <tr><td><strong>24+ GB GPU VRAM</strong></td><td><strong>32B+</strong></td><td>Near cloud-grade local coding and reasoning with full privacy.</td></tr>
+        <tr><td><strong>8 GB GPU VRAM</strong> (or 16–32 GB RAM)</td><td><strong>7B – 8B</strong></td><td>The everyday developer sweet spot—great quality and snappy on a mid-range GPU.</td></tr>
+        <tr><td><strong>16 GB GPU VRAM</strong> (or 32+ GB RAM)</td><td><strong>12B – 14B</strong></td><td>Stronger coding &amp; debugging accuracy while still fitting cleanly in VRAM.</td></tr>
+        <tr><td><strong>24 GB GPU VRAM</strong></td><td><strong>24B – 32B</strong> (32B is tight at long context; bigger wants 32–48+ GB)</td><td>Near cloud-grade local coding and reasoning with full privacy.</td></tr>
       </tbody>
     </table>
 
@@ -1218,10 +1223,13 @@ df -h ~          # Free disk space (models take 2 GB to 40+ GB each)</code></pre
       <strong>Wireshark</strong> lets you capture and inspect live network packets (DNS, HTTP, TLS handshakes, TCP retransmissions) in a rich GUI.
       Its CLI cousin <strong><code>tcpdump</code></strong> captures traffic on headless remote servers into a <code>.pcap</code> file you can copy home via <code>scp</code>.
     </p>
-    <pre><code>sudo apt install wireshark tcpdump
+    <pre><code># Choose "Yes" when asked if non-superusers can capture packets
+sudo apt install wireshark tcpdump
+# Picked the default "No" by mistake? Re-run the prompt:
+sudo dpkg-reconfigure wireshark-common
 
 # Add your user to the wireshark group (re-login after)
-sudo usermod -aG wireshark $USER
+sudo usermod -aG wireshark "$USER"
 
 # Capture 100 packets on port 443 to a .pcap file
 sudo tcpdump -i any port 443 -c 100 -w capture.pcap</code></pre>
@@ -1249,7 +1257,7 @@ sudo tcpdump -i any port 443 -c 100 -w capture.pcap</code></pre>
         <tr><td><code>ncdu</code></td><td>Disk-usage explorer</td><td>Interactive <code>du</code>: drill into folders to find what's eating your disk.</td></tr>
       </tbody>
     </table>
-    <p><em>Name gotcha:</em> on Debian/Ubuntu, <code>fd</code> and <code>bat</code> run as <code>fdfind</code> and <code>batcat</code>—add <code>alias fd=fdfind</code> and <code>alias bat=batcat</code> to <code>~/.bashrc</code>.</p>
+    <p><em>Name gotcha:</em> on Debian/Ubuntu, <code>fd</code> and <code>bat</code> install as <code>fdfind</code> and <code>batcat</code>. Rather than aliases (which only work interactively, not in scripts, <code>fzf</code> previews or editor plugins), symlink them into <code>~/.local/bin</code>: <code>mkdir -p ~/.local/bin &amp;&amp; ln -s "$(command -v fdfind)" ~/.local/bin/fd &amp;&amp; ln -s "$(command -v batcat)" ~/.local/bin/bat</code>.</p>
 
     <h2>29. Text-Processing Superpowers: <code>grep</code>, <code>awk</code> (and <code>sed</code>)</h2>
     <p>
@@ -1308,10 +1316,11 @@ awk '$9 == 500 {print $7}' /var/log/nginx/access.log \
         <tr><td><strong>Distro Package Manager</strong></td><td>Official curated packages (<code>apt</code>, <code>dnf</code>, <code>pacman</code>)</td><td><strong>Always check here first</strong> for CLI tools, libraries, and core apps.</td></tr>
         <tr><td><strong>Flatpak</strong> (Flathub)</td><td>Universal sandboxed desktop apps</td><td><strong>Best default for GUI apps</strong> (Discord, Spotify, OBS) across distros.</td></tr>
         <tr><td><strong><code>.deb</code> / <code>.rpm</code></strong></td><td>Native installer files</td><td><code>.deb</code> for Ubuntu/Debian/Mint; <code>.rpm</code> for Fedora/RHEL.</td></tr>
-        <tr><td><strong>AppImage</strong></td><td>Portable single-file app</td><td>Download, run <code>chmod +x App.AppImage</code>, and launch—no install step!</td></tr>
+        <tr><td><strong>AppImage</strong></td><td>Portable single-file app</td><td>Download, run <code>chmod +x App.AppImage</code>, and launch—no install step (needs <code>libfuse2t64</code> on Ubuntu 24.04+).</td></tr>
         <tr><td><strong>Snap</strong></td><td>Canonical's universal format</td><td>Built into Ubuntu; auto-updates in the background.</td></tr>
       </tbody>
     </table>
+    <p><em>Ubuntu AppImage gotcha: Ubuntu 22.04+ ships FUSE 3, so AppImages often fail with <code>error loading libfuse.so.2</code>. Install <code>libfuse2t64</code> (24.04+) or <code>libfuse2</code> (22.04), or run <code>./App.AppImage --appimage-extract-and-run</code>. <strong>Don't</strong> <code>sudo apt install fuse</code>: it conflicts with <code>fuse3</code> and can remove your desktop.</em></p>
     <h3>Flatpak: One App Store for Every Distro</h3>
     <p>Your distro's package manager (Section 12) shares one set of libraries across the whole system, ideal for command-line tools and servers. Desktop apps have different needs: you often want the newest version even on a conservative distro, and a random app shouldn't be able to read your whole home folder. <strong>Flatpak</strong> handles both:</p>
     <ul>
@@ -1760,8 +1769,8 @@ sudo pacman -S --needed git curl base-devel htop ripgrep jq</code></pre>
 </tr>
 <tr>
 <td>Sync over SSH</td>
-<td><code>rsync -avz ./src/ user@host:/dst/</code></td>
-<td>Mind the trailing slash</td>
+<td><code>rsync -avzP ./src/ user@host:/dst/</code></td>
+<td>Mind the trailing slash; <code>-P</code> resumes &amp; shows progress</td>
 </tr>
 <tr>
 <td>Keep a session alive</td>
@@ -2184,7 +2193,7 @@ sudo pacman -S --needed git curl base-devel htop ripgrep jq</code></pre>
         <dt>Router / Routing</dt>
         <dd>The device and process that forwards network packets between your local network and the wider internet.</dd>
         <dt><code>rsync</code></dt>
-        <dd>A fast, smart CLI tool for syncing files and folders locally or over SSH—it transfers only the changed parts of files and can resume interrupted transfers.</dd>
+        <dd>A fast, smart CLI tool for syncing files and folders locally or over SSH—it transfers only the changed parts of files and, with <code>-P</code>, can resume interrupted transfers.</dd>
         <dt>Rufus</dt>
         <dd>A free, open-source Windows app (<code>rufus.ie</code>) that writes an <code>.iso</code> file onto a USB stick to make a bootable live USB or installer. It erases the whole stick first.</dd>
       </dl>
